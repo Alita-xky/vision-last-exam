@@ -1,0 +1,33 @@
+{
+  "task": "vle/comm-palimpsest-undertext-001",
+  "valid_format": true,
+  "per_line": {
+    "L1": {
+      "normalized_pred": "χευοτδ",
+      "correct": false,
+      "len_pred": 6,
+      "len_ref": 37,
+      "aligned_same_prefix_positions": 1
+    },
+    "L2": {
+      "normalized_pred": "τσοοτου",
+      "correct": false,
+      "len_pred": 7,
+      "len_ref": 41,
+      "aligned_same_prefix_positions": 1
+    },
+    "L4": {
+      "normalized_pred": "οομπε",
+      "correct": false,
+      "len_pred": 5,
+      "len_ref": 41,
+      "aligned_same_prefix_positions": 0
+    }
+  },
+  "num_correct": 0,
+  "num_lines": 3,
+  "error": null,
+  "continuous_score": 0.0,
+  "passed": false,
+  "reward": 0
+}

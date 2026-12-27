@@ -1,0 +1,52 @@
+{
+  "task_id": "comm-palimpsest-undertext-001",
+  "lines": {
+    "L1": {
+      "normalized": "δεξαντουμεισδεουδενπωπαρεκεινωνειληφο",
+      "reading": "δέξαντο ὑμεῖς δὲ οὐδέν πω παρ’ ἐκείνων εἰληφό",
+      "tei_line": 6,
+      "tei_zone": [
+        1448,
+        2192,
+        6144,
+        2456
+      ]
+    },
+    "L2": {
+      "normalized": "τεσβεβαιοντηνδυναμινεκεισεφιλιππουπλησιον",
+      "reading": "τες βέβαιον τὴν δύναμιν ἐκεῖσε Φιλίππου πλησίον",
+      "tei_line": 7,
+      "tei_zone": [
+        1456,
+        2416,
+        6152,
+        2680
+      ]
+    },
+    "L4": {
+      "normalized": "ωιχετοουδενωνηβουλετοδιαπραξαμενοσημεισδε",
+      "reading": "ὤιχετο οὐδὲν ὧν ἠβούλετο διαπραξάμενος ἡμεῖς δὲ",
+      "tei_line": 9,
+      "tei_zone": [
+        1440,
+        2864,
+        6136,
+        3128
+      ]
+    }
+  },
+  "normalization": "NFD, drop combining marks, lowercase, final sigma->sigma, keep alpha..omega only",
+  "source": {
+    "tei": "hype01r.xml",
+    "folio": "137r-136v (Hyperides leaf Hype01r)",
+    "crop_page_rows": [
+      2180,
+      3130
+    ],
+    "crop_page_cols": [
+      1420,
+      6170
+    ],
+    "scale": 1.0
+  }
+}
