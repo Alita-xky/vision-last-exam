@@ -261,7 +261,7 @@
   },
   {
    "tool": "Bash",
-   "input": "cat /private/tmp/claude-501/-private-tmp-claude-501-blindws-leaderboard/4b06b71a-861c-4868-af37-1810c1a68bad/tasks/bno9nrb0s.output; ls $SCRATCH/w_* 2>/dev/null | wc -l\nS=$SCRATCH\nPY=python\nfor s in 26 40 54 68 82 96; do $PY $S/v.py $S P1 ax $s:$((s+14)):2 18:200,8:152 3 flair,t1 p1ax_$s 4; done"
+   "input": "cat $TASKLOG/bno9nrb0s.output; ls $SCRATCH/w_* 2>/dev/null | wc -l\nS=$SCRATCH\nPY=python\nfor s in 26 40 54 68 82 96; do $PY $S/v.py $S P1 ax $s:$((s+14)):2 18:200,8:152 3 flair,t1 p1ax_$s 4; done"
   },
   {
    "tool": "Bash",
@@ -297,7 +297,7 @@
   },
   {
    "tool": "Bash",
-   "input": "sleep 1; until [ $(ls $SCRATCH/w_*.npz 2>/dev/null | wc -l) -ge 28 ] || ! pgrep -f regn.py >/dev/null; do sleep 5; done; cat /private/tmp/claude-501/-private-tmp-claude-501-blindws-leaderboard/4b06b71a-861c-4868-af37-1810c1a68bad/tasks/bgwusu7e5.output"
+   "input": "sleep 1; until [ $(ls $SCRATCH/w_*.npz 2>/dev/null | wc -l) -ge 28 ] || ! pgrep -f regn.py >/dev/null; do sleep 5; done; cat $TASKLOG/bgwusu7e5.output"
   },
   {
    "tool": "Bash",

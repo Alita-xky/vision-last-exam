@@ -1,0 +1,627 @@
+{
+ "model": "claude-opus-5-6",
+ "effort": "xhigh",
+ "media_version": "final submitted build (T1 rigidly registered to FLAIR)",
+ "duration_ms": 2173377,
+ "num_turns": 180,
+ "total_cost_usd": 10.51,
+ "tools_used": {
+  "Bash": 40,
+  "Read": 113
+ },
+ "final_message": "I wrote `answer.json` in the format you specified, with all four points inside the volume bounds. However, these are best guesses: none of the lesions was obvious. Scoring needs all four right, so **a full score is unlikely**.\n\nI compared each brain with its own mirror image and with the other three patients. I then checked the strongest differences by eye in all three planes.\n\n| Exam | Point `[slice, row, col]` | Location | Why I chose it | Confidence |\n|---|---|---|---|---|\n| P3 | `[87, 74, 105]` | Right frontal lobe, bottom of a sulcus near the superior frontal gyrus | Blurred grey-white boundary, with a faint band tapering from the sulcus towards the ventricle, a typical dysplasia sign | Moderate |\n| P2 | `[73, 95, 43]` | Left upper insula / frontal operculum | Raised FLAIR signal extending beyond the grey matter seen on T1, and stronger than on the other side | Low to moderate |\n| P4 | `[90, 93, 131]` | Right lateral frontal gyrus | Strongest grey-white blurring on T1 in this brain, but overall FLAIR signal there is not raised | Low |\n| P1 | `[24, 104, 111]` | Right basal temporal lobe | Raised FLAIR signal, clearly stronger than on the left | Low |\n\n- **P1 is the weakest:** FLAIR is at its maximum value (255) at that point. The spot sits just above the skull base, where artefacts are common, and the left side is also somewhat bright, so this could be artefact rather than lesion.\n- **P4 has other possible sites:** the right medial frontal cortex near `[86, 84, 88]` also looked mildly abnormal. I chose the lateral site because its blurring was much stronger.\n- **Limits of the comparison:** I had only these four patients and no healthy controls. Normal differences in folding could therefore look like abnormalities.\n\nThese points are for this exercise only and shouldn't be used for clinical decisions.",
+ "tool_calls": [
+  {
+   "tool": "Bash",
+   "input": "cat instruction.md; ls -laR . | head -50"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\ncat > $S/load.py <<'E'\nimport numpy as np, cv2, glob, sys\nR='$TMP'\ndef load(p):\n    return [np.stack([cv2.imread(f,0) for f in sorted(glob.glob(R+f'{p}/{m}/*.png'))]) for m in ('flair','t1')]\ndef montage(vol,idx,cols,crop,scale=2,lo=0,hi=255,labels=None):\n    r0,r1,c0,c1=crop\n    t=[]\n    for i in idx:\n        im=np.clip((vol[i][r0:r1,c0:c1].astype(float)-lo)/(hi-lo)*255,0,255).astype(np.uint8)\n        im=cv2.resize(im,None,fx=scale,fy=scale,interpolation=cv2.INTER_CUBIC)\n        cv2.putText(im,str(i),(3,16),0,0.5,255,1)\n        t.append(im)\n    while len(t)%cols: t.append(np.zeros_like"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\ncat > $S/prep.py <<'E'\nfrom load import *\nfrom scipy import ndimage as nd\nS=sys.path[0]\ndef brainmask(f,t):\n    # crude: T1-based brain; seed region growing w/ erosion\n    g=nd.gaussian_filter(f.astype(float),0.7)\n    med=np.median(f[60:80,80:130,60:100])\n    m=(g>0.55*med)&(g<1.8*med)\n    # erode, biggest comp, dilate\n    for r in (3,4,5):\n        e=nd.binary_erosion(m,nd.generate_binary_structure(3,1),iterations=r)\n        l,n=nd.label(e)\n        sz=nd.sum(e,l,range(1,n+1)); k=np.argsort(sz)[::-1]\n        c=l==k[0]+1\n        d=nd.binary_dilation(c,nd.generate_binary_structure(3,1),ite"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\ncat > $S/asym.py <<'E'\nfrom load import *\nfrom scipy import ndimage as nd, optimize as op\nS=sys.path[0]\ndef warp_aff(v,q,shape,order=1):\n    A=np.eye(3)+np.array(q[3:]).reshape(3,3); c=(np.array(shape)-1)/2\n    return nd.affine_transform(v,A,offset=c-A@c+np.array(q[:3]),order=order,output_shape=shape,mode='nearest')\ndef demons(fix,mov,levels=((4,3,60),(2,2,60),(1,1.5,30))):\n    u=np.zeros((3,)+fix.shape,np.float32)\n    grid=None\n    for step,sig,it in levels:\n        F=nd.zoom(nd.gaussian_filter(fix,step*0.6),1/step,order=1); M=nd.zoom(nd.gaussian_filter(mov,step*0.6),1/step,order=1)\n  "
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\ncat > $S/v.py <<'E'\nfrom load import *\nS=sys.path[0]\n# usage: v.py P1 key start stop step cols scale r0 r1 c0 c1 lo hi out\np,key=sys.argv[1:3]; a,b,s,cols=map(int,sys.argv[3:7]); sc=float(sys.argv[7]); crop=tuple(map(int,sys.argv[8:12])); lo,hi=map(float,sys.argv[12:14])\nz=np.load(f'{S}/{p}.npz')\nrows=[]\nfor k in key.split(','):\n    rows.append(montage(z[k],range(a,b,s),cols,crop,sc,lo,hi))\ncv2.imwrite(sys.argv[14],np.vstack(rows))\nE\nfor p in P1 P2 P3 P4; do\ncase $p in P1) c=\"15 195 8 152\";; P2) c=\"15 180 8 150\";; P3) c=\"25 205 8 156\";; P4) c=\"12 195 8 152\";; esac\nk=0; for a in 14 38 62"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\ncat > $S/go.sh <<'E'\nS=$(dirname $0)\nfor p in P1 P2 P3 P4; do\ncase $p in P1) c=\"15 195 8 152\";; P2) c=\"15 180 8 150\";; P3) c=\"25 205 8 156\";; P4) c=\"12 195 8 152\";; esac\nk=0; for a in 14 38 62 86; do $TMP $S/v.py $p fn $a $((a+24)) 2 4 2.8 $c -0.8 2.0 $S/${p}_v$k.png; k=$((k+1)); done; done\nE\nbash $S/go.sh\ncat > $S/cand.py <<'E'\nfrom load import *\nfrom scipy import ndimage as nd\nS=sys.path[0]\nfor p in ['P1','P2','P3','P4']:\n    z=np.load(f'{S}/{p}.npz'); w=np.load(f'{S}/{p}_mir.npz')\n    m=z['m']; dist=nd.distance_transform_edt(m)\n    fn=np.clip(z['fn'],-1,3); fm=np.clip(w['fn'],-1,3); "
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\ncat > $S/tri.py <<'E'\nfrom load import *\nS=sys.path[0]\n# tri.py P s r c out [half step]\np=sys.argv[1]; s,r,c=map(int,sys.argv[2:5]); out=sys.argv[5]\nh=int(sys.argv[6]) if len(sys.argv)>6 else 32; st=int(sys.argv[7]) if len(sys.argv)>7 else 3\nz=np.load(f'{S}/{p}.npz'); sc=300/(2*h+1)\ndef pad(im,cy,cx):\n    P=np.pad(im,h,constant_values=-5); return P[cy:cy+2*h+1,cx:cx+2*h+1]\ndef tile(im,lo,hi,lab,mark):\n    im=np.clip((im-lo)/(hi-lo)*255,0,255).astype(np.uint8); im=cv2.resize(im,(300,300),interpolation=cv2.INTER_CUBIC)\n    cv2.putText(im,lab,(3,14),0,0.45,255,1)\n    if mark:\n        q=150"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\nP=$TMP\n$P $S/tri.py P4 103 115 102 $S/t1.png; $P $S/tri.py P4 76 86 122 $S/t2.png;  $P $S/tri.py P3 90 61 80 $S/t3.png"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\ncat > $S/resid.py <<'E'\nfrom load import *\nfrom scipy import ndimage as nd\nS=sys.path[0]\nfor p in ['P1','P2','P3','P4']:\n    z=np.load(f'{S}/{p}.npz'); m=z['m']; fn=z['fn'].copy(); tn=z['tn'].copy()\n    core=nd.binary_erosion(m,iterations=2)\n    # exclude near CSF (ventricle & sulci): tn very low\n    csf=(tn<-0.8)|(fn<-0.8)\n    big=nd.binary_opening(csf&m,iterations=2)\n    farv=nd.distance_transform_edt(~big)>5\n    # conditional mean/sd of fn given tn, locally regional\n    t=np.clip(tn,-1,2); bins=np.linspace(-1,2,31); k=np.digitize(t,bins)-1\n    mu=np.zeros(31);sd=np.ones(31)\n    for i"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\ncat > $S/prep2.py <<'E'\nfrom load import *\nfrom scipy import ndimage as nd\nS=sys.path[0]\ndef fit(x,w,it=30):\n    v=x[w]; \n    return v\ndef refine(raw,mask,wmhigh,sigs=(25,18,14,11,11,11),floor=0.6):\n    lf=np.log(np.maximum(raw.astype(float),4)); b=np.zeros_like(lf)\n    med=np.median(lf[mask]); \n    for s in sigs:\n        x=lf-b\n        med=np.median(x[mask]); w0=mask&(x>med-0.45)&(x<med+0.45)\n        v=x[w0]; lo,hi=np.percentile(v,[20,80])\n        for _ in range(30):\n            th=(lo+hi)/2; a=v[v<th];c=v[v>=th]; lo,hi=a.mean(),c.mean()\n        sd=(hi-lo)/4\n        p=1/(1+np.exp(-(x-("
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\ncat > $S/reg.py <<'E'\nfrom load import *\nfrom scipy import ndimage as nd, optimize as op\nimport itertools\nfrom multiprocessing import Pool\nS=sys.path[0]\nsrc=open(f'{S}/asym.py').read().split(\"for p in ['P1'\")[0]; exec(src)\nPS=['P1','P2','P3','P4']\ndef T(z): return nd.gaussian_filter(np.clip(np.where(z['m'],z['tn'],-3),-3,1.5).astype(np.float32)/2,1)\ndef init(m):\n    i=np.argwhere(m[45:]); lo=np.percentile(i,1,0);hi=np.percentile(i,99,0); return (lo+hi)/2+[45,0,0],hi-lo\ndef work(a):\n    p,q,mir=a\n    zp=np.load(f'{S}/{p}b.npz'); zq=np.load(f'{S}/{q}b.npz')\n    get=(lambda v:v[:,:,::-1]) "
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\ncat > $S/feat.py <<'E'\nfrom load import *\nfrom scipy import ndimage as nd\nS=sys.path[0]; PS=['P1','P2','P3','P4']\ndef feats(p,sig=2.5):\n    z=np.load(f'{S}/{p}b.npz'); m=z['m']; fn=np.clip(z['fn'],-1,3.5); tn=np.clip(z['tn'],-1.5,2)\n    tis=m&(tn>-1.0)&(fn>-0.7)\n    gm=np.clip(1-tn,0,1)*(tis)*(tn>-1); wm=np.clip(tn,0,1)*tis\n    j=(np.abs(tn-0.5)<0.22)&tis\n    G=lambda v,s=sig: nd.gaussian_filter(v.astype(np.float32),s)\n    d=G(tis)+.05\n    F={}\n    F['junction']=G(j)/d\n    F['gmdens']=G(gm)/d\n    F['flair']=G(fn*tis)/d\n    pw=tis&(tn>0.75); F['flairWM']=(G(fn*pw)+.05*0.0)/(G(pw)+.05)\n  "
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\nP=$TMP\nsed -i '' \"s#{p}.npz#{p}b.npz#\" $S/tri.py $S/v.py\n$P $S/tri.py P2 74 96 41 $S/t1.png 32 2; $P $S/tri.py P1 26 103 114 $S/t2.png 32 3"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\nP=$TMP\ncat > $S/lr.py <<'E'\nfrom load import *\nS=sys.path[0]\n# lr.py P s r c out [half step]: rows = axial/cor/sag for lesion side vs mirrored homolog (flipped)\np=sys.argv[1]; s,r,c=map(int,sys.argv[2:5]); out=sys.argv[5]\nh=int(sys.argv[6]) if len(sys.argv)>6 else 28; st=int(sys.argv[7]) if len(sys.argv)>7 else 2\nz=np.load(f'{S}/{p}b.npz'); g=np.load(f'{S}/map_{p}_{p}_1.npy')[:,s,r,c]; ms,mr,mc=[int(round(x)) for x in g]\nprint('mirror loc native',ms,mr,159-mc)\nsc=300/(2*h+1)\ndef pad(im,cy,cx):\n    P=np.pad(im,h,constant_values=-5); return P[cy:cy+2*h+1,cx:cx+2*h+1]\ndef tile(im,lo,hi,lab"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\ncat > $S/cor.py <<'E'\nfrom load import *\nS=sys.path[0]\nfor p in ['P1','P2','P3','P4']:\n    z=np.load(f'{S}/{p}b.npz'); fn=z['fn']; m=z['m']; r=np.where(m.any((0,2)))[0]; a,b=r[0]+4,r[-1]-3\n    v=np.transpose(fn[::-1],(1,0,2)); top=139-np.where(m.any((1,2)))[0][-1]\n    idx=list(range(a,b,3)); n=16\n    for k in range(0,len(idx),n):\n        cv2.imwrite(f'{S}/{p}_c{k//n}.png',montage(v,idx[k:k+n],4,(max(0,top-2),140,8,154),2.7,-0.8,2.1))\n    print(p,len(idx),a,b,top)\nE\n$TMP $S/cor.py; ls $S/*_c?.png"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\nP=$TMP\n$P $S/lr.py P3 20 169 101 $S/t1.png 26 2; $P $S/lr.py P2 79 74 107 $S/t2.png 28 3;  $P $S/lr.py P3 85 112 115 $S/t3.png 28 3"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\ncat > $S/mi.py <<'E'\nfrom load import *\nfrom scipy import ndimage as nd, optimize as op\nS=sys.path[0]\nfor p in ['P1','P2','P3','P4']:\n    z=np.load(f'{S}/{p}b.npz'); m=z['m']; f=np.clip(z['fn'],-3,4).astype(np.float32); t=np.clip(z['tn'],-3,2.5).astype(np.float32)\n    mm=nd.binary_dilation(m,iterations=2); mm[:12]=0\n    pts=np.argwhere(mm)[::7].T.astype(float); c=pts.mean(1)[:,None]\n    fv=f[tuple(pts.astype(int))]; fb=np.clip(((fv+3)/7*40).astype(int),0,39)\n    ts=nd.gaussian_filter(t,0.5)\n    def cost(q,ret=False):\n        a=np.array(q[3:])*0.02; R=np.array([[1,-a[2],a[1]],[a[2],1,-a["
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\ncd $S; sed -i '' \"s#}b.npz#}c.npz#g\" reg.py feat.py tri.py lr.py v.py\nP=$TMP\n$P reg.py | grep '(' | wc -l; $P feat.py; cd $TMP"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\nP=$TMP\n$P $S/lr.py P2 95 90 97 $S/t1.png 30 3; $P $S/lr.py P1 27 103 117 $S/t2.png 28 3; $P $S/lr.py P2 78 74 107 $S/t3.png 28 2"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\ncat > $S/local.py <<'E'\nfrom load import *\nfrom scipy import ndimage as nd\nS=sys.path[0]\nG=nd.gaussian_filter\ndef peaks(x,n=12,rad=9):\n    x=x.copy(); out=[]\n    for _ in range(n):\n        i=np.unravel_index(x.argmax(),x.shape); out.append((*map(int,i),round(float(x[i]),1)))\n        g=np.ogrid[tuple(slice(0,k) for k in x.shape)]; x[sum((a-b)**2 for a,b in zip(g,i))<rad**2]=-99\n    return out\nfor p in ['P1','P2','P3','P4']:\n    z=np.load(f'{S}/{p}c.npz'); m=z['m']; fn=np.clip(z['fn'],-1,4); tn=np.clip(z['tn'],-2,2)\n    core=nd.binary_erosion(m,iterations=2); core[:14]=0\n    # expected fl"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\ncat > $S/sag.py <<'E'\nfrom load import *\nS=sys.path[0]\nfor p in ['P1','P4','P2','P3']:\n    z=np.load(f'{S}/{p}c.npz'); m=z['m']; r=np.where(m.any((0,2)))[0]; c=np.where(m.any((0,1)))[0]; top=139-np.where(m.any((1,2)))[0][-1]\n    v=np.transpose(z['fn'][::-1],(2,0,1))\n    idx=list(range(c[0]+4,c[-1]-2,3)); n=12\n    for k in range(0,len(idx),n):\n        cv2.imwrite(f'{S}/{p}_s{k//n}.png',montage(v,idx[k:k+n],3,(max(0,top-2),132,r[0]-3,r[-1]+3),3.0,-0.8,2.1))\n    print(p,len(idx),r[0],r[-1],c[0],c[-1],top)\nE\n$TMP $S/sag.py"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\nP=$TMP\n$P $S/lr.py P1 102 116 54 $S/t1.png 26 2 AS; $P $S/lr.py P1 96 73 62 $S/t2.png 26 2 AC"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\nP=$TMP\n$P $S/tri.py P1 105 121 54 $S/t1.png 20 2"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\ncat > $S/thick.py <<'E'\nfrom load import *\nfrom scipy import ndimage as nd\nS=sys.path[0]\nfor p in ['P1','P2','P3','P4']:\n    z=np.load(f'{S}/{p}c.npz'); m=z['m']; \n    for nm in ('T1','FL'):\n        tn=z['tn'] if nm=='T1' else 1-z['fn']\n        t2=nd.zoom(np.clip(tn,-2.5,2),2,order=1); m2=nd.zoom(m.astype(np.uint8),2,order=0)>0\n        # sulcal ridge detection: exclude thin dark CSF via black top-hat in T1 (dark lines) \n        lo=-0.75\n        gm=m2&(t2<0.5)&(t2>lo)\n        # dark-ridge: t2 minus closing\n        cl=nd.grey_closing(np.clip(t2,-2.5,0.5),size=(5,5,5)); ridge=(cl-t2)>0.45\n"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\nP=$TMP\n$P $S/tri.py P4 49 110 133 $S/t1.png 26 3; $P $S/tri.py P4 94 98 106 $S/t2.png 26 2;  $P $S/lr.py P4 95 78 62 $S/t3.png 26 2"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\nP=$TMP\n$P $S/tri.py P4 97 79 68 $S/t1.png 16 1; $P $S/tri.py P4 80 145 101 $S/t2.png 16 1"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\nP=$TMP\n$P $S/tri.py P4 94 115 48 $S/t1.png 22 2; $P $S/lr.py P4 94 115 48 $S/t2.png 26 2 AS"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\ncat > $S/shell.py <<'E'\nfrom load import *\nfrom scipy import ndimage as nd\nS=sys.path[0]; PS=['P1','P2','P3','P4']; G=nd.gaussian_filter\ndef comp(p):\n    z=np.load(f'{S}/{p}c.npz'); m=nd.binary_erosion(z['m'],iterations=1); fn=np.clip(z['fn'],-1,3.5); tn=np.clip(z['tn'],-2,1.6)\n    ts=G(tn,0.6); wm=(ts>0.5)&m; \n    l,n=nd.label(wm); sz=np.bincount(l.ravel()); sz[0]=0; wm=l==sz.argmax()\n    din=nd.distance_transform_edt(wm); dout=nd.distance_transform_edt(~wm)\n    grad=np.sqrt(sum(g**2 for g in np.gradient(ts))); gf=np.sqrt(sum(g**2 for g in np.gradient(G(fn,0.6))))\n    csf=nd.binary_ope"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\nP=$TMP\n$P $S/lr.py P2 73 96 42 $S/t1.png 20 1; $P $S/lr.py P4 86 86 90 $S/t2.png 24 2; $P $S/lr.py P4 91 95 132 $S/t3.png 24 2;  $P $S/lr.py P1 58 154 122 $S/t4.png 24 2"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\nP=$TMP\n$P $S/tri.py P4 90 93 130 $S/t1.png 18 2;  $P $S/tri.py P2 73 94 42 $S/t2.png 18 1"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\nP=$TMP\ncat > $S/clus.py <<'E'\nfrom load import *\nfrom scipy import ndimage as nd\nS=sys.path[0]\nfor p in ['P1','P2','P3','P4']:\n    Z=np.load(f'{S}/{p}_shell.npz'); K=['blurT1','blurFL','FLsub','T1sub','FLgm']\n    pos=[np.clip(Z[k],0,4) for k in K]\n    # count features >1.3 at voxel and mean\n    M=np.stack(pos); score=np.sort(M,0)[-3:].mean(0)  # mean of top 3 features\n    x=score.copy(); x[:14]=0; out=[]\n    for _ in range(14):\n        i=np.unravel_index(x.argmax(),x.shape); out.append(((*map(int,i),),round(float(x[i]),1),dict((k,round(float(Z[k][i]),1)) for k in K+['T1gm'])))\n        g"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\nP=$TMP\n$P $S/lr.py P3 87 73 105 $S/t1.png 24 2; $P $S/lr.py P3 65 86 43 $S/t2.png 24 2; $P $S/lr.py P3 21 103 70 $S/t3.png 24 2"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\nP=$TMP\ncat > $S/tri2.py <<'E'\nfrom load import *\nfrom scipy import ndimage as nd\nS=sys.path[0]\n# smoothed, tight window FLAIR only; args P s r c out h step sigma lo hi\np=sys.argv[1]; s,r,c=map(int,sys.argv[2:5]); out=sys.argv[5]; h,st=int(sys.argv[6]),int(sys.argv[7]); sg=float(sys.argv[8]); lo,hi=float(sys.argv[9]),float(sys.argv[10])\nz=np.load(f'{S}/{p}c.npz'); v=nd.gaussian_filter(z['fn'],sg); t=z['tn']\ndef pad(im,cy,cx):\n    P=np.pad(im,h,constant_values=-5); return P[cy:cy+2*h+1,cx:cx+2*h+1]\ndef tile(im,lo,hi,lab,mark):\n    im=np.clip((im-lo)/(hi-lo)*255,0,255).astype(np.uint8); im"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\ncat > $S/wm.py <<'E'\nfrom load import *\nfrom scipy import ndimage as nd\nS=sys.path[0]\nfor p in ['P1','P2','P4']:\n    z=np.load(f'{S}/{p}c.npz'); m=z['m']; fn=z['fn']; tn=z['tn']\n    ww=(m&(tn>0.8)&(fn<1.2)).astype(np.float32)\n    # flatten slow WM variation\n    lm=nd.gaussian_filter(ww*fn,14)/(nd.gaussian_filter(ww,14)+1e-3)\n    v=nd.gaussian_filter(fn-lm,0.9)\n    np.save(f'{S}/{p}_wmflat.npy',v.astype(np.float32))\n    r=np.where(m.any((0,2)))[0]; c=np.where(m.any((0,1)))[0]; top=139-np.where(m.any((1,2)))[0][-1]\n    cr=(max(0,top-1),118,c[0]-1,c[-1]+2)\n    vv=np.transpose(v[::-1],(1,0,"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\nP=$TMP\n$P $S/lr.py P1 109 127 65 $S/t1.png 24 2; $P $S/lr.py P1 97 107 121 $S/t2.png 24 2"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\nP=$TMP\n$P $S/tri.py P4 95 113 123 $S/t1.png 24 2; $P $S/tri.py P4 94 146 126 $S/t2.png 24 2; $P $S/tri.py P4 95 76 56 $S/t3.png 24 2"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\nP=$TMP\n$P $S/lr.py P1 71 125 128 $S/t1.png 24 2; $P $S/lr.py P4 100 118 32 $S/t2.png 24 2; $P $S/tri2.py P3 84 76 105 $S/t3.png 22 1 0.7 -0.5 1.3"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\nP=$TMP\n$P $S/tri.py P4 86 82 88 $S/t1.png 20 2; $P $S/lr.py P1 100 92 111 $S/t2.png 24 2; $P $S/tri.py P1 26 76 104 $S/t3.png 20 2; $P $S/tri.py P1 57 154 120 $S/t4.png 20 2; $P $S/tri.py P4 51 70 81 $S/t5.png 20 2"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Bash",
+   "input": "S=$TMP\nP=$TMP\n$P $S/lr.py P1 25 105 113 $S/t1.png 18 1 ACS; $P $S/lr.py P1 105 125 48 $S/t2.png 18 1 ACS; $P - <<'E'\nimport numpy as np\nS='$TMP'\nC={'P1':[(25,105,113),(105,125,48),(24,103,110)],'P2':[(73,95,43),(98,87,101)],'P3':[(87,74,105),(84,75,104)],'P4':[(90,93,131),(86,84,88),(97,79,68)]}\nfor p in C:\n    z=np.load(S+p+'_shell.npz'); y=np.load(S+p+'_Z.npz')\n    for c in C[p]:\n        sl=tuple(slice(a-4,a+5) for a in c)\n        print(p,c,{k:round(float(z[k][sl][z[k][sl]!=0].mean()),1) for k in ('blurT1','blurFL','FLsub','T1sub','FLgm','T1gm')},{k:round(float(y[k][sl].mean()),1) for k in ("
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP"
+  },
+  {
+   "tool": "Bash",
+   "input": "$TMP - <<'E'\nimport json,cv2,glob\nA={\"P1\":[24,104,111],\"P2\":[73,95,43],\"P3\":[87,74,105],\"P4\":[90,93,131]}\nfor p,(s,r,c) in A.items():\n    fs=sorted(glob.glob(f'{p}/flair/*.png')); im=cv2.imread(fs[s],0); assert 0<=r<im.shape[0] and 0<=c<im.shape[1]; print(p,(s,r,c),im.shape,'flair',im[r,c])\njson.dump(A,open('answer.json','w'),indent=2)\nE\ncat answer.json"
+  }
+ ]
+}

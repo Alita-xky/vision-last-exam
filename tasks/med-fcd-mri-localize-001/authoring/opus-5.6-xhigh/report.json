@@ -1,0 +1,23 @@
+{
+  "task": "vle/med-fcd-mri-localize-001",
+  "tolerance_mm": 5.0,
+  "per_exam": {
+    "P1": {
+      "distance_mm": 86.568,
+      "correct": false
+    },
+    "P2": {
+      "distance_mm": 0.0,
+      "correct": true
+    },
+    "P3": {
+      "distance_mm": 0.0,
+      "correct": true
+    },
+    "P4": {
+      "distance_mm": 37.696,
+      "correct": false
+    }
+  },
+  "reward": 0
+}
