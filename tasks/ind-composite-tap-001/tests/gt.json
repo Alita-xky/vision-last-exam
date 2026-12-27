@@ -8,93 +8,93 @@
   "sweeps": [
     {
       "clip_id": 1,
-      "video_start_sec": 1.2,
-      "video_end_sec": 7.5,
+      "video_start_sec": 1.23,
+      "video_end_sec": 7.57,
       "queries": [
         {
           "point_id": "C1-P1",
           "clip_id": 1,
-          "x_px": 219,
-          "y_px": 308,
+          "x_px": 327,
+          "y_px": 315,
           "state": "hollow_delaminated",
-          "approx_tap_sec": 6.73
+          "approx_tap_sec": 4.83
         },
         {
           "point_id": "C1-P2",
           "clip_id": 1,
-          "x_px": 271,
-          "y_px": 303,
-          "state": "solid_bonded",
-          "approx_tap_sec": 3.74
+          "x_px": 353,
+          "y_px": 324,
+          "state": "hollow_delaminated",
+          "approx_tap_sec": 1.67
         }
       ]
     },
     {
       "clip_id": 2,
-      "video_start_sec": 8.7,
-      "video_end_sec": 12.4,
+      "video_start_sec": 8.77,
+      "video_end_sec": 12.5,
       "queries": [
         {
           "point_id": "C2-P1",
           "clip_id": 2,
-          "x_px": 282,
-          "y_px": 295,
-          "state": "solid_bonded",
-          "approx_tap_sec": 9.12
+          "x_px": 349,
+          "y_px": 304,
+          "state": "hollow_delaminated",
+          "approx_tap_sec": 10.2
         },
         {
           "point_id": "C2-P2",
           "clip_id": 2,
-          "x_px": 349,
-          "y_px": 295,
-          "state": "hollow_delaminated",
-          "approx_tap_sec": 11.15
+          "x_px": 282,
+          "y_px": 308,
+          "state": "solid_bonded",
+          "approx_tap_sec": 11.97
         }
       ]
     },
     {
       "clip_id": 3,
-      "video_start_sec": 13.6,
-      "video_end_sec": 18.7,
+      "video_start_sec": 13.7,
+      "video_end_sec": 18.8,
       "queries": [
         {
           "point_id": "C3-P1",
           "clip_id": 3,
-          "x_px": 334,
-          "y_px": 267,
-          "state": "hollow_delaminated",
-          "approx_tap_sec": 17.26
+          "x_px": 223,
+          "y_px": 286,
+          "state": "solid_bonded",
+          "approx_tap_sec": 13.8
         },
         {
           "point_id": "C3-P2",
           "clip_id": 3,
-          "x_px": 294,
-          "y_px": 265,
-          "state": "solid_bonded",
-          "approx_tap_sec": 15.91
+          "x_px": 316,
+          "y_px": 274,
+          "state": "hollow_delaminated",
+          "approx_tap_sec": 16.53
         }
       ]
     },
     {
       "clip_id": 4,
-      "video_start_sec": 19.9,
-      "video_end_sec": 21.38,
+      "video_start_sec": 20.0,
+      "video_end_sec": 21.53,
       "queries": [
         {
           "point_id": "C4-P1",
           "clip_id": 4,
-          "x_px": 290,
-          "y_px": 330,
+          "x_px": 294,
+          "y_px": 338,
           "state": "solid_bonded",
-          "approx_tap_sec": 20.05
+          "approx_tap_sec": 20.57
         },
         {
           "point_id": "C4-P2",
           "clip_id": 4,
-          "x_px": 227,
-          "y_px": 327,
-          "state": "hollow_delaminated",
-          "approx_tap_sec": 20.95
+          "x_px": 316,
+          "y_px": 340,
+          "state": "solid_bonded",
+          "approx_tap_sec": 20.1
         }
       ]
     }
@@ -103,58 +103,58 @@
     {
       "point_id": "C1-P1",
       "clip_id": 1,
-      "x_px": 219,
-      "y_px": 308,
+      "x_px": 327,
+      "y_px": 315,
       "state": "hollow_delaminated"
     },
     {
       "point_id": "C1-P2",
       "clip_id": 1,
-      "x_px": 271,
-      "y_px": 303,
-      "state": "solid_bonded"
+      "x_px": 353,
+      "y_px": 324,
+      "state": "hollow_delaminated"
     },
     {
       "point_id": "C2-P1",
       "clip_id": 2,
-      "x_px": 282,
-      "y_px": 295,
-      "state": "solid_bonded"
+      "x_px": 349,
+      "y_px": 304,
+      "state": "hollow_delaminated"
     },
     {
       "point_id": "C2-P2",
       "clip_id": 2,
-      "x_px": 349,
-      "y_px": 295,
-      "state": "hollow_delaminated"
+      "x_px": 282,
+      "y_px": 308,
+      "state": "solid_bonded"
     },
     {
       "point_id": "C3-P1",
       "clip_id": 3,
-      "x_px": 334,
-      "y_px": 267,
-      "state": "hollow_delaminated"
+      "x_px": 223,
+      "y_px": 286,
+      "state": "solid_bonded"
     },
     {
       "point_id": "C3-P2",
       "clip_id": 3,
-      "x_px": 294,
-      "y_px": 265,
-      "state": "solid_bonded"
+      "x_px": 316,
+      "y_px": 274,
+      "state": "hollow_delaminated"
     },
     {
       "point_id": "C4-P1",
       "clip_id": 4,
-      "x_px": 290,
-      "y_px": 330,
+      "x_px": 294,
+      "y_px": 338,
       "state": "solid_bonded"
     },
     {
       "point_id": "C4-P2",
       "clip_id": 4,
-      "x_px": 227,
-      "y_px": 327,
-      "state": "hollow_delaminated"
+      "x_px": 316,
+      "y_px": 340,
+      "state": "solid_bonded"
     }
   ]
 }

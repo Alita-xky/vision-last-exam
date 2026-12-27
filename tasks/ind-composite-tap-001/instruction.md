@@ -8,22 +8,24 @@ For each spatial query point `(x, y)` below, track when the coin taps at or imme
 
 | Point ID | Sweep & Time Range | Pixel Coordinate `(x, y)` |
 |---|---|---|
-| `C1-P1` | Sweep 1 (`1.2–7.5 s`) | `(219, 308)` |
-| `C1-P2` | Sweep 1 (`1.2–7.5 s`) | `(271, 303)` |
-| `C2-P1` | Sweep 2 (`8.7–12.4 s`) | `(282, 295)` |
-| `C2-P2` | Sweep 2 (`8.7–12.4 s`) | `(349, 295)` |
-| `C3-P1` | Sweep 3 (`13.6–18.7 s`) | `(334, 267)` |
-| `C3-P2` | Sweep 3 (`13.6–18.7 s`) | `(294, 265)` |
-| `C4-P1` | Sweep 4 (`19.9–21.4 s`) | `(290, 330)` |
-| `C4-P2` | Sweep 4 (`19.9–21.4 s`) | `(227, 327)` |
+| `C1-P1` | Sweep 1 (`1.23–7.57 s`) | `(327, 315)` |
+| `C1-P2` | Sweep 1 (`1.23–7.57 s`) | `(353, 324)` |
+| `C2-P1` | Sweep 2 (`8.77–12.50 s`) | `(349, 304)` |
+| `C2-P2` | Sweep 2 (`8.77–12.50 s`) | `(282, 308)` |
+| `C3-P1` | Sweep 3 (`13.70–18.80 s`) | `(223, 286)` |
+| `C3-P2` | Sweep 3 (`13.70–18.80 s`) | `(316, 274)` |
+| `C4-P1` | Sweep 4 (`20.00–21.53 s`) | `(294, 338)` |
+| `C4-P2` | Sweep 4 (`20.00–21.53 s`) | `(316, 340)` |
+
+Each coordinate marks the lower edge of the coin, where it meets the skin, in the frame where the coin is lowest during that tap. The coordinates are measured to within about 4 px.
 
 Write your final answer to `/workspace/answer.json` using the exact JSON schema below:
 
 ```json
 {
   "points": [
-    {"point_id": "C1-P1", "state": "hollow_delaminated"},
-    {"point_id": "C1-P2", "state": "solid_bonded"}
+    {"point_id": "C1-P1", "state": "<solid_bonded|hollow_delaminated>"},
+    {"point_id": "C1-P2", "state": "<solid_bonded|hollow_delaminated>"}
   ]
 }
 ```
