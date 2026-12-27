@@ -1,0 +1,41 @@
+schema_version = "1.4"
+
+artifacts = [
+    { source = "/workspace/answer.json", destination = "answer.json" },
+]
+
+[task]
+name = "vle/med-fcd-mri-localize-001"
+version = "0.1.0"
+description = "Localize a histopathology-confirmed focal cortical dysplasia in each of four MRI-negative presurgical brain MRI examinations (3D FLAIR + T1)"
+keywords = ["vle", "superhuman-vision", "neuroradiology", "epilepsy", "focal-cortical-dysplasia", "mri", "lesion-localization"]
+
+[metadata]
+benchmark = "Vision's Last Exam (VLE)"
+domain = "D02 Clinical Medicine"
+capability = "I. Micro-Perception"
+modality = "multi_image"
+source_platform = "OpenNeuro"
+source_id = "ds004199 v1.0.6 (sub-00100, sub-00066, sub-00107, sub-00062)"
+source_license = "CC0-1.0"
+face_policy = "strict_zero_face"
+audio_removed = true
+image_count = 1120
+image_resolution = "160x215, 160x193, 160x234, 160x207 (P1-P4 axial slices, 140 per volume)"
+reward_rule = "binary pass/fail {0, 1}: 1 iff every examination's point lies within 5 mm of the reference lesion mask"
+
+[agent]
+timeout_sec = 5400
+
+[environment]
+build_timeout_sec = 600
+cpus = 4
+memory_mb = 8192
+storage_mb = 10240
+workdir = "/workspace"
+network_mode = "public"
+
+[verifier]
+timeout_sec = 120
+environment_mode = "shared"
+user = "root"

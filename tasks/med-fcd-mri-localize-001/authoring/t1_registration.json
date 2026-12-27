@@ -1,0 +1,62 @@
+{
+ "P1": {
+  "subject": "sub-00100",
+  "nmi_sform": 1.032,
+  "nmi_registered": 1.0367,
+  "rot_deg": [
+   -1.03,
+   -0.12,
+   0.24
+  ],
+  "trans_mm": [
+   -0.1,
+   0.1,
+   -0.34
+  ]
+ },
+ "P2": {
+  "subject": "sub-00066",
+  "nmi_sform": 1.0149,
+  "nmi_registered": 1.0508,
+  "rot_deg": [
+   8.39,
+   0.16,
+   2.73
+  ],
+  "trans_mm": [
+   3.04,
+   0.17,
+   -19.62
+  ]
+ },
+ "P3": {
+  "subject": "sub-00107",
+  "nmi_sform": 1.0316,
+  "nmi_registered": 1.0422,
+  "rot_deg": [
+   -0.96,
+   -2.07,
+   0.11
+  ],
+  "trans_mm": [
+   -0.89,
+   0.78,
+   -2.57
+  ]
+ },
+ "P4": {
+  "subject": "sub-00062",
+  "nmi_sform": 1.0362,
+  "nmi_registered": 1.0366,
+  "rot_deg": [
+   -0.16,
+   -0.0,
+   -0.0
+  ],
+  "trans_mm": [
+   0.0,
+   0.04,
+   0.29
+  ]
+ }
+}
