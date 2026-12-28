@@ -2,6 +2,6 @@ MRI data and lesion masks: F. Schuch, L. Walger, M. Schmitz, B. David, T. Bauer,
 'An open presurgery MRI dataset of people with epilepsy and focal cortical dysplasia type II',
 Scientific Data 10, 475 (2023), doi:10.1038/s41597-023-02386-7.
 Dataset: OpenNeuro ds004199 v1.0.6, doi:10.18112/openneuro.ds004199.v1.0.6, released under CC0.
-Subjects used: sub-00100, sub-00066, sub-00107, sub-00062 (images already defaced by the dataset).
+Subjects used: sub-00136, sub-00066, sub-00107, sub-00062 (images already defaced by the dataset).
 Changes: T1 resampled onto the FLAIR grid via the scanner affine; uniform head crop (top 140 axial slices);
 per-volume linear rescale to 8-bit; axial PNG slices; lesion masks converted to voxel lists.

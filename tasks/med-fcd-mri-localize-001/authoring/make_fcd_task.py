@@ -88,7 +88,7 @@ artifacts = [
 [task]
 name = "vle/{TASK}"
 version = "0.1.0"
-description = "Localize a histopathology-confirmed focal cortical dysplasia in each of four MRI-negative presurgical brain MRI examinations (3D FLAIR + T1)"
+description = "Localize a histopathology-confirmed focal cortical dysplasia in each of four presurgical brain MRI examinations (3D FLAIR + T1)"
 keywords = ["vle", "superhuman-vision", "neuroradiology", "epilepsy", "focal-cortical-dysplasia", "mri", "lesion-localization"]
 
 [metadata]
@@ -97,7 +97,7 @@ domain = "D02 Clinical Medicine"
 capability = "I. Micro-Perception"
 modality = "multi_image"
 source_platform = "OpenNeuro"
-source_id = "ds004199 v1.0.6 (sub-00100, sub-00066, sub-00107, sub-00062)"
+source_id = "ds004199 v1.0.6 (sub-00136, sub-00066, sub-00107, sub-00062)"
 source_license = "CC0-1.0"
 face_policy = "strict_zero_face"
 audio_removed = true
@@ -145,7 +145,7 @@ user = "root"
         "'An open presurgery MRI dataset of people with epilepsy and focal cortical dysplasia type II',\n"
         "Scientific Data 10, 475 (2023), doi:10.1038/s41597-023-02386-7.\n"
         "Dataset: OpenNeuro ds004199 v1.0.6, doi:10.18112/openneuro.ds004199.v1.0.6, released under CC0.\n"
-        "Subjects used: sub-00100, sub-00066, sub-00107, sub-00062 (images already defaced by the dataset).\n"
+        "Subjects used: sub-00136, sub-00066, sub-00107, sub-00062 (images already defaced by the dataset).\n"
         "Changes: T1 resampled onto the FLAIR grid via the scanner affine; uniform head crop (top 140 axial slices);\n"
         "per-volume linear rescale to 8-bit; axial PNG slices; lesion masks converted to voxel lists.\n",
         encoding="utf-8")

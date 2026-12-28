@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(__file__)); import nii
 DL = os.path.join(os.path.dirname(__file__), '..', 'dl_fcd')
 GT = os.path.join(os.path.dirname(__file__), '..')
 WS = sys.argv[1] if len(sys.argv) > 1 else 'media'
-ORDER = [('00100', 'P1'), ('00066', 'P2'), ('00107', 'P3'), ('00062', 'P4')]  # shuffled, not by id
+ORDER = [('00136', 'P1'), ('00066', 'P2'), ('00107', 'P3'), ('00062', 'P4')]  # shuffled, not by id
 def to8(v, lo, hi): return np.clip((v - lo) / (hi - lo) * 255.0, 0, 255).round().astype(np.uint8)
 gt = {}
 os.makedirs(WS, exist_ok=True)

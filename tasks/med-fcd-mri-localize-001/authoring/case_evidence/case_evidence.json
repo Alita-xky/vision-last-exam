@@ -1,0 +1,86 @@
+{
+ "P1": {
+  "lesion_centroid": [
+   92,
+   66,
+   71
+  ],
+  "voxels": 1129,
+  "mid_column": 79.5,
+  "flair_lesion_vs_mirror": [
+   124.9,
+   101.6
+  ],
+  "t1_lesion_vs_mirror": [
+   85.1,
+   84.1
+  ],
+  "t1_gradient_lesion_vs_mirror": [
+   5.6,
+   6.7
+  ]
+ },
+ "P2": {
+  "lesion_centroid": [
+   63,
+   94,
+   40
+  ],
+  "voxels": 2753,
+  "mid_column": 73.5,
+  "flair_lesion_vs_mirror": [
+   113.8,
+   118.2
+  ],
+  "t1_lesion_vs_mirror": [
+   106.8,
+   103.5
+  ],
+  "t1_gradient_lesion_vs_mirror": [
+   5.5,
+   5.2
+  ]
+ },
+ "P3": {
+  "lesion_centroid": [
+   95,
+   68,
+   107
+  ],
+  "voxels": 1214,
+  "mid_column": 83.0,
+  "flair_lesion_vs_mirror": [
+   120.7,
+   105.2
+  ],
+  "t1_lesion_vs_mirror": [
+   142.3,
+   137.0
+  ],
+  "t1_gradient_lesion_vs_mirror": [
+   8.4,
+   7.5
+  ]
+ },
+ "P4": {
+  "lesion_centroid": [
+   86,
+   93,
+   87
+  ],
+  "voxels": 1902,
+  "mid_column": 79.5,
+  "flair_lesion_vs_mirror": [
+   156.3,
+   134.8
+  ],
+  "t1_lesion_vs_mirror": [
+   96.5,
+   102.3
+  ],
+  "t1_gradient_lesion_vs_mirror": [
+   7.9,
+   7.3
+  ]
+ }
+}

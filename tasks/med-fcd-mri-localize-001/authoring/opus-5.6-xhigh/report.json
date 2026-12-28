@@ -3,19 +3,19 @@
   "tolerance_mm": 5.0,
   "per_exam": {
     "P1": {
-      "distance_mm": 86.568,
-      "correct": false
+      "distance_mm": 2.449,
+      "correct": true
     },
     "P2": {
       "distance_mm": 0.0,
       "correct": true
     },
     "P3": {
-      "distance_mm": 0.0,
+      "distance_mm": 1.0,
       "correct": true
     },
     "P4": {
-      "distance_mm": 37.696,
+      "distance_mm": 46.271,
       "correct": false
     }
   },
