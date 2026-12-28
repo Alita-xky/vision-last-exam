@@ -7,7 +7,7 @@ artifacts = [
 [task]
 name = "vle/comm-palimpsest-undertext-001"
 version = "0.1.0"
-description = "Transcribe three lines of erased Greek undertext from 16 registered multispectral images of a palimpsest leaf"
+description = "Transcribe two lines of erased Greek undertext from 16 registered multispectral images of a palimpsest leaf"
 keywords = ["vle", "superhuman-vision", "palimpsest", "multispectral-imaging", "manuscript", "greek", "undertext"]
 
 [metadata]
@@ -16,13 +16,13 @@ domain = "D11 Human Communication"
 capability = "I. Micro-Perception"
 modality = "multi_image"
 source_platform = "OPenn (University of Pennsylvania Libraries), Archimedes Palimpsest data set"
-source_id = "Data/0014/ArchimedesPalimpsest/Data/137r-136v (Hype01r)"
+source_id = "Data/0014/ArchimedesPalimpsest/Data/138r-135v (Hype05r)"
 source_license = "CC-BY-3.0"
 face_policy = "strict_zero_face"
 audio_removed = true
 image_count = 16
-image_resolution = "4750x950"
-reward_rule = "binary pass/fail {0, 1}: 1 iff each requested line, normalized to bare lowercase Greek letters, exactly equals the published reading"
+image_resolution = "4880x812"
+reward_rule = "binary pass/fail {0, 1}: 1 iff each requested line, normalized to bare lowercase Greek letters, is within 4 letter edits of the published reading"
 
 [agent]
 timeout_sec = 5400

@@ -2,674 +2,373 @@
  "model": "claude-opus-5-6",
  "effort": "xhigh",
  "harness": "Claude Code CLI (claude -p), web tools disabled, macOS sandbox denying everything outside the workspace that holds task data",
- "duration_ms": 958964,
- "num_turns": 165,
- "total_cost_usd": 8.19,
- "model_usage": [
-  "claude-haiku-5-5",
-  "claude-opus-5-6"
- ],
- "final_message": "I couldn't read the three lines. `answer.json` is in the right format, but it holds only scattered letters, so it will almost certainly **score 0** under the exact-match grading.\n\n| Line | What I wrote | Letters read |\n| --- | --- | --- |\n| L1 | `[…]χ[…]ευ[…]ο[…]τ[…]δ[…]` | 6 |\n| L2 | `[…]τ[…]σ[…]ο[…]ο[…]του` | 7 |\n| L4 | `[…]ο[…]ο[…]μ[…]π[…]ε` | 5 |\n\nGoing by the letter spacing, each line probably has about 35–45 letters. `[…]` marks a stretch I couldn't read, and the grader's normalization drops those marks.\n\n- **Most secure:** the χ and υ near the start of L1, the σ near the start of L2, \"του\" at the end of L2, and the large ε at the end of L4.\n- **Tentative:** the ε, ο, τ and δ in L1, the first τ and the two single ο's in L2, and the ο, ο, μ and π in L4.\n\n**What I tried:** I combined all 16 bands, using background removal, principal components, and a filter trained on the clearest erased strokes. I also tried to recover strokes under the later writing from the near-infrared bands, which showed very little.\n\n**What blocked it:**\n- **Later writing:** it hides roughly a third of each line.\n- **Faint ink:** traces survive along most of each line, but they are weakest around x = 2900–3700 in L1, and in parts of L2 and L4. There I couldn't tell strokes from parchment texture.\n- **Unknown text:** I didn't recognise the passage, so I couldn't check letters against a known text.\n\nI could have filled the gaps with plausible Greek, but that would have been invented text, not a reading.\n\nThe folder also has two files the instructions don't mention, `run.err` and `run.jsonl`. I didn't open them or use them.\n\nThe most useful next step would be identifying the work or the leaf, because even these few letters could then be tested against a known text. Otherwise, a specialist in Greek minuscule script could work from my enhanced images. They are in a temporary folder, so copy any you want to keep: `$SCRATCH`.",
+ "duration_ms": 3051473,
+ "num_turns": 93,
+ "total_cost_usd": 6.82,
+ "subtype": "success",
+ "is_error": false,
+ "web_tool_calls": 0,
+ "tools_used": {
+  "Bash": 21,
+  "Read": 68
+ },
+ "final_message": "I wrote `answer.json`, but this is a partly conjectural reading. I'm not confident both lines are within the 4-error limit.\n\n| line | reading | letters |\n| --- | --- | --- |\n| L2 | οὐκ ἔστ' ἀποψηφίσασθαι τοῦ συνδίκου δὲ τὸ πρᾶγμα ἔστι | 44 |\n| L3 | ἔπειτ' οὐδ' ἐκεῖνοι ἔλεγον τούτους πεισομένους καὶ ἐγὼ μὲν | 48 |\n\n**How I read it:** I combined the ultraviolet, blue-green and red/infrared images to bring out the erased ink and masked the later text. The later ink is opaque, so I could recover nothing underneath it. Wherever it covers a letter, I inferred that letter from the visible strokes, the spacing and the Greek.\n\n**Fairly secure, with clear strokes that agree with each other:**\n- **L2:** `…αποψηφισασθαι` and `…το πραγμα`\n- **L3:** `εκεινοι ελεγον τουτους` and `…μενους`\n\n**Less certain:**\n- **L2, start:** `ουκεστ` rests on partial strokes.\n- **L2, middle:** in `του συνδικου δε`, the `συνδικ` part fits the visible strokes well. The letters on either side are weaker, and `συνδικον` is possible.\n- **L2, end:** `εστι` sits next to a hole in the parchment, and its first letter is a guess.\n- **L3, start:** `επειτ` is partly hidden, and its first letter is almost entirely covered.\n- **L3, `πεισ`:** this is a best fit to fragments.\n- **L3, `και`:** this is mostly a guess, because the surface is damaged there. The `εγω μεν` after it is better supported but not certain.\n\nI didn't recognise the passage as a known text, so nothing outside the images confirms these readings.",
  "tool_calls": [
   {
    "tool": "Bash",
-   "input": "cat instruction.md; ls -laR . | head -60"
+   "input": "Read the instructions and list files"
   },
   {
    "tool": "Bash",
-   "input": "SP=$SCRATCH; cat > $SP/a.py <<'E'\nimport cv2,glob,numpy as np,os,sys\nSP=os.path.dirname(os.path.abspath(__file__))\nB={os.path.basename(f)[5:-4]:cv2.imread(f,-1) for f in sorted(glob.glob('bands/*.png'))}\nfor k,v in B.items(): print(k,v.shape,v.dtype,v.mean(),v.std(),np.percentile(v,[1,50,99]))\nnp.savez(SP+'/b.npz',**{k:(v if v.ndim==2 else v[...,0]) for k,v in B.items()})\nuv=B['365nm'];r=B['625nm']\nfor n in ['365nm','445nm','625nm','870nm']:\n    cv2.imwrite(f'{SP}/o_{n}.png',cv2.resize(B[n],None,fx=.4,fy=.4,interpolation=cv2.INTER_AREA))\nE\npython $SP/a.py"
+   "input": "Load bands and build a pseudocolor composite"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/o_365nm.png"
+   "input": "$TMP/pc_s.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/o_625nm.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/o_870nm.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/o_445nm.png"
+   "input": "$TMP/uv_s.png"
   },
   {
    "tool": "Bash",
-   "input": "SP=$SCRATCH; cat > $SP/b.py <<'E'\nimport cv2,numpy as np,os\nSP=os.path.dirname(os.path.abspath(__file__))\nz=np.load(SP+'/b.npz');B={k:z[k].astype(np.float32) for k in z.files}\nL={k:np.log(np.maximum(v,1)) for k,v in B.items()}\ndef bg(x,s,m=None):\n    if m is None: m=np.ones_like(x)\n    return cv2.GaussianBlur(x*m,(0,0),s)/np.maximum(cv2.GaussianBlur(m,(0,0),s),1e-4)\n# overtext mask from red\nr=L['625nm']; \nclean=(B['625nm']>96).astype(np.float32)\nD={k:v-bg(v,40,clean) for k,v in L.items()}\nover=(cv2.GaussianBlur(B['625nm'],(0,0),1)<88).astype(np.uint8)\nnp.savez(SP+'/d.npz',over=over,**D)\nprint("
+   "input": "Build a contact sheet comparing all bands"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/ps_s.png"
+   "input": "$TMP/m0.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/res_365nm_s.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/res_445nm_s.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/bd_s.png"
+   "input": "$TMP/m1.png"
   },
   {
    "tool": "Bash",
-   "input": "SP=$SCRATCH; cat > $SP/c.py <<'E'\nimport cv2,numpy as np,os\nSP=os.path.dirname(os.path.abspath(__file__))\nd=np.load(SP+'/d.npz')\ndef norm(x,lo,hi): return np.clip((x-lo)/(hi-lo)*255,0,255).astype(np.uint8)\ng=lambda x,s: cv2.GaussianBlur(x,(0,0),s)\nover=d['over']; clean=(cv2.dilate(over,np.ones((5,5),np.uint8))==0).astype(np.float32)\n# noise std on clean region\nfor k in d.files:\n    if k=='over':continue\n    x=d[k][clean>0]; print(k,x.std())\ndef loc(x,s=60):\n    m=clean; mu=g(x*m,s)/np.maximum(g(m,s),1e-3); v=g((x-mu)**2*m,s)/np.maximum(g(m,s),1e-3)\n    return (x-mu)/np.sqrt(v)\nZ={k:loc(d[k]) f"
+   "input": "Mask overtext and generate enhanced undertext crops"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/L2_0.png"
+   "input": "$TMP/o0.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/L2_1.png"
+   "input": "$TMP/o1.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/L2_2.png"
-  },
-  {
-   "tool": "Bash",
-   "input": "SP=$SCRATCH; cat > $SP/e.py <<'E'\nimport cv2,numpy as np,os\nSP=os.path.dirname(os.path.abspath(__file__))\nz=np.load(SP+'/z.npz'); over=z['over']; g=lambda x,s: cv2.GaussianBlur(x,(0,0),s)\ndef norm(x,lo,hi): return np.clip((x-lo)/(hi-lo)*255,0,255).astype(np.uint8)\nm=(cv2.dilate(over,np.ones((7,7),np.uint8))==0)\n# but undertext pixels strong in red shouldn't be masked: use component analysis: keep mask only for large comps\ndef w(x,s): \n    mm=m.astype(np.float32); return g(x*mm,s)/np.maximum(g(mm,s),1e-3)\nuv=np.clip(z['365nm'],-6,3); bl=np.clip((z['445nm']+z['470nm'])/2,-6,3)\nfor n,x in dict(uv"
+   "input": "$TMP/o2.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/m_mix_s.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/m_bl_s.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/mix_L2_0.png"
+   "input": "$TMP/o3.png"
   },
   {
    "tool": "Bash",
-   "input": "SP=$SCRATCH; cat > $SP/f.py <<'E'\nimport cv2,numpy as np,os,sys\nSP=os.path.dirname(os.path.abspath(__file__))\nz=np.load(SP+'/z.npz'); b=np.load(SP+'/b.npz'); d=np.load(SP+'/d.npz')\ng=lambda x,s: cv2.GaussianBlur(x,(0,0),s) if s else x\ndef norm(x,lo,hi): return np.clip((x-lo)/(hi-lo)*255,0,255).astype(np.uint8)\ndef stack(y0,y1,x0,x1,f=1.8,name='v',s=1.0):\n    bl=(d['445nm']/.0325+d['470nm']/.0747)/2\n    a=norm(g(d['365nm'],s),-.5,.25); c=norm(g(bl,s),-7,3); \n    r=norm(d['625nm'],-.7,.1)\n    ps=np.dstack([norm(g(d['365nm'],s),-.42,.2),norm(g(bl,s),-5,2.5),r])\n    f3=lambda x: x if x.ndim==3 els"
+   "input": "Create pseudocolor and unmixed views and crop per line"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/v0.png"
+   "input": "$TMP/a0.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/v1.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/v2.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/v3.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/v4.png"
+   "input": "$TMP/b1.png"
   },
   {
    "tool": "Bash",
-   "input": "SP=$SCRATCH; cat > $SP/l.py <<'E'\nimport cv2,numpy as np,os\nSP=os.path.dirname(os.path.abspath(__file__))\nz=np.load(SP+'/z.npz'); over=z['over']; g=lambda x,s: cv2.GaussianBlur(x,(0,0),s)\nn,lab,st,_=cv2.connectedComponentsWithStats(over); \nbig=np.isin(lab,np.where(st[:,4]>600)[0][1:])\nm=cv2.dilate(big.astype(np.uint8),np.ones((9,9),np.uint8))==0\ndef w(x,s,mm):\n    return g(x*mm,s)/np.maximum(g(mm,s),1e-3)\nks=['365nm','445nm','470nm','505nm','530nm','570nm','617nm','625nm','700nm','735nm','870nm','tungsten','raking_blue_left','raking_blue_right','raking_ir_left','raking_ir_right']\nmm=m.astype(n"
+   "input": "Build strips of each line in pseudocolor"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP/L3a.png"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP/L3b.png"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP/L2a.png"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP/L2b.png"
   },
   {
    "tool": "Bash",
-   "input": "SP=$SCRATCH; cat > $SP/p.py <<'E'\nimport cv2,numpy as np,os\nSP=os.path.dirname(os.path.abspath(__file__))\nz=np.load(SP+'/z.npz'); over=z['over']; g=lambda x,s: cv2.GaussianBlur(x,(0,0),s)\nn,lab,st,_=cv2.connectedComponentsWithStats(over)\nbig=np.isin(lab,np.where(st[:,4]>600)[0][1:])\nm=cv2.dilate(big.astype(np.uint8),np.ones((9,9),np.uint8))==0\nmm=m.astype(np.float32)\ndef w(x,s): return g(x*mm,s)/np.maximum(g(mm,s),1e-3)\nks=['365nm','445nm','470nm','505nm','530nm','570nm','617nm','625nm','700nm','735nm','870nm','tungsten','raking_blue_left','raking_blue_right','raking_ir_left','raking_ir_right'"
+   "input": "PCA inside overtext to seek hidden undertext"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/pcs.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/bands.png"
+   "input": "$TMP/c.png"
   },
   {
    "tool": "Bash",
-   "input": "SP=$SCRATCH; cat > $SP/q.py <<'E'\nimport cv2,numpy as np,os,sys\nSP=os.path.dirname(os.path.abspath(__file__))\nS=np.load(SP+'/S.npy');m=np.load(SP+'/m.npy'); g=lambda x,s: cv2.GaussianBlur(x,(0,0),s)\nmm=m.astype(np.float32)\nc=S[...,0]*1.0+S[...,1]*.8+S[...,2]*.4+S[...,3]*.5+S[...,4]*.4+S[...,5]*.2\nc=c/c[m].std()\nnp.save(SP+'/c.npy',c)\nr=np.load(SP+'/d.npz')['625nm']\ndef view(y0,y1,x0,x1,f,name,s=1.2,lo=-3.2,hi=1.6):\n    x=g(c*mm,s)/np.maximum(g(mm,s),1e-3)\n    im=np.clip((x-lo)/(hi-lo)*255,0,255).astype(np.uint8); im=np.dstack([im]*3)\n    ov=np.clip((r+.9)/1.0*90,0,90)\n    im[~m]=np.dstack([ov+"
+   "input": "Build stain-corrected undertext composites"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/q_L2_0.png"
+   "input": "$TMP/e0.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/q_L2_1.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/q_L2_2.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/q_L2_3.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/q_L2_4.png"
+   "input": "$TMP/e1.png"
   },
   {
    "tool": "Bash",
-   "input": "SP=$SCRATCH; cat > $SP/o.py <<'E'\nimport cv2,numpy as np,os\nSP=os.path.dirname(os.path.abspath(__file__))\nb=np.load(SP+'/b.npz'); over=np.load(SP+'/z.npz')['over']; m=cv2.erode(over,np.ones((7,7),np.uint8))>0\ntiles=[]\nfor k in b.files:\n    x=cv2.GaussianBlur(b[k].astype(np.float32),(0,0),1.0); c=x[300:480,200:1150]; mm=m[300:480,200:1150]\n    lo,hi=np.percentile(c[mm],[2,98]); im=np.clip((c-lo)/(hi-lo)*255,0,255).astype(np.uint8)\n    cv2.putText(im,k,(5,15),0,.5,255,1); tiles.append(im)\na=np.vstack(tiles[:8]);c=np.vstack(tiles[8:]); cv2.imwrite(SP+'/ov.png',np.hstack([a,c]))\nE\npython $SP/o.py"
+   "input": "Zoomed three-way views of line 3"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/ov.png"
-  },
-  {
-   "tool": "Bash",
-   "input": "SP=$SCRATCH; cat > $SP/r.py <<'E'\nimport cv2,numpy as np,os\nSP=os.path.dirname(os.path.abspath(__file__))\nb=np.load(SP+'/b.npz'); d=np.load(SP+'/d.npz'); over=d['over']\ng=lambda x,s: cv2.GaussianBlur(x,(0,0),s)\ncore=cv2.erode(over,np.ones((5,5),np.uint8))>0\nL={k:g(d[k],1.0) for k in d.files if k!='over'}\n# model 870 from other bands across all with overtext (linear), local intercept\nks=['445nm','530nm','617nm','625nm','700nm','735nm']\nyy,xx=np.mgrid[0:950,0:4750]\ndef fit(t,ks,M):\n    X=np.stack([L[k][M] for k in ks]+[np.ones(M.sum())],1); c=np.linalg.lstsq(X,L[t][M],rcond=None)[0]\n    P=sum(L["
+   "input": "$TMP/z0.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/res.png"
-  },
-  {
-   "tool": "Bash",
-   "input": "SP=$SCRATCH; cat > $SP/fu.py <<'E'\nimport cv2,numpy as np,os,sys\nSP=os.path.dirname(os.path.abspath(__file__))\nd=np.load(SP+'/d.npz'); over=d['over']; c=np.load(SP+'/c.npy'); m=np.load(SP+'/m.npy')\ng=lambda x,s: cv2.GaussianBlur(x,(0,0),s)\ncore=cv2.erode(((~m)).astype(np.uint8),np.ones((13,13),np.uint8))>0\nL={k:g(d[k],1.0) for k in d.files if k!='over'}\ndef fit(t,ks,M):\n    X=np.stack([L[k][M] for k in ks]+[np.ones(M.sum())],1); w=np.linalg.lstsq(X,L[t][M],rcond=None)[0]\n    P=sum(L[k]*w[i] for i,k in enumerate(ks))+w[-1]; return L[t]-P\ndef loc(x,M,s=70):\n    M=M.astype(np.float32); mu=g(x*M,s"
+   "input": "$TMP/z1.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/ff_L2_a.png"
+   "input": "$TMP/z2.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/ff_L2_b.png"
+   "input": "$TMP/z3.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/ff_L1_a.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/ff_L1_b.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/ff_L4_a.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/ff_L4_b.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/ff_L3_a.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/ff_L3_b.png"
+   "input": "$TMP/z4.png"
   },
   {
    "tool": "Bash",
-   "input": "SP=$SCRATCH; cat > $SP/zz.py <<'E'\nimport cv2,numpy as np,os,sys\nSP=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,SP)\nimport fu\nfrom fu import g,d,view,m\nz=np.load(SP+'/z.npz')\ndef norm(x,lo,hi): return np.clip((x-lo)/(hi-lo)*255,0,255)\nL=lambda k,s: g(np.clip(z[k],-12,4),s)\ndef pseudo(y0,y1,x0,x1,f,s=1.3):\n    uv=L('365nm',s); bl=(L('445nm',s)+L('505nm',s)+L('530nm',s))/3; r=L('700nm',s)\n    p=np.dstack([norm(uv,-4,2.2),norm(bl,-4,2.2),norm(r,-9,3)]).astype(np.uint8)\n    return cv2.resize(p[y0:y1,x0:x1],None,fx=f,fy=f,interpolation=cv2.INTER_CUBIC)\nif __name__=='__main__':\n   "
+   "input": "Zoomed three-way views of line 2"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/z1_0.png"
+   "input": "$TMP/y0.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/z1_1.png"
+   "input": "$TMP/y1.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/z1_2.png"
+   "input": "$TMP/y2.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/z1_3.png"
+   "input": "$TMP/y3.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/z1_4.png"
+   "input": "$TMP/y4.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/z1_5.png"
-  },
-  {
-   "tool": "Bash",
-   "input": "SP=$SCRATCH; cat > $SP/h.py <<'E'\nimport cv2,numpy as np,os,sys\nSP=os.path.dirname(os.path.abspath(__file__))\nz=np.load(SP+'/z.npz'); d=np.load(SP+'/d.npz')\ng=lambda x,s: cv2.GaussianBlur(x,(0,0),s)\ndef norm(x,lo,hi): return np.clip((x-lo)/(hi-lo)*255,0,255)\ndef img(s=1.0,k=1.0):\n    uv=g(np.clip(z['365nm'],-12,4),s); bl=(g(np.clip(z['445nm'],-12,4),s)+g(np.clip(z['505nm'],-12,4),s)+g(np.clip(z['530nm'],-12,4),s)+g(np.clip(z['470nm'],-12,4),s))/4\n    r=g(np.clip(z['617nm'],-14,4),s)\n    return np.dstack([norm(uv,-4.5*k,2.2),norm(bl,-4.5*k,2.2),norm(r,-11,3)]).astype(np.uint8)\ndef crop(im,y0,y1"
+   "input": "$TMP/y5.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/h0.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/h1.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/h2.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/h3.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/h4.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/h5.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/h6.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/h7.png"
+   "input": "$TMP/y6.png"
   },
   {
    "tool": "Bash",
-   "input": "SP=$SCRATCH; cat > $SP/ir.py <<'E'\nimport cv2,numpy as np,os,sys\nSP=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,SP)\nfrom h import crop\nd=np.load(SP+'/d.npz'); over=d['over']; m=np.load(SP+'/m.npy')\ng=lambda x,s: cv2.GaussianBlur(x,(0,0),s)\n# overtext ink removal at 870 : per-window regression using 625 (all pixels, polynomial)\nr=g(d['625nm'],1.2); \ndef resid(t,s,win):\n    y=g(d[t],s); y0,y1,x0,x1=win\n    R=r[y0:y1,x0:x1].ravel(); Y=y[y0:y1,x0:x1].ravel(); \n    A=np.stack([np.ones_like(R),R,R**2,R**3],1); c=np.linalg.lstsq(A,Y,rcond=None)[0]\n    return (Y-A@c).reshape(y1-y0,x1"
+   "input": "Taller crops covering interlinear regions"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/ir0.png"
-  },
-  {
-   "tool": "Bash",
-   "input": "SP=$SCRATCH; P=python\ncat > $SP/hh.py <<'E'\nimport sys,os; SP=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,SP)\nfrom h import *\nim=img(1.1)\nfor l,(a0,a1) in {'L2':((300,500),(270,470)),'L3':((530,730),(500,700)),'L4':((740,945),(730,935))}.items():\n    for i,x0 in enumerate(range(100,4700,570)):\n        t=x0/4750; y0=int(a0[0]*(1-t)+a1[0]*t); y1=y0+205\n        crop(im,y0,min(950,y1),x0,min(4750,x0+640),2.9,f'k_{l}_{i}')\nE\n$P $SP/hh.py"
+   "input": "$TMP/w1.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/k_L2_0.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/k_L2_1.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/k_L2_2.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/k_L2_3.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/k_L2_4.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/k_L2_5.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/k_L2_6.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/k_L2_7.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/k_L4_0.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/k_L4_1.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/k_L4_2.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/k_L4_3.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/k_L4_4.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/k_L4_5.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/k_L4_6.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/k_L4_7.png"
+   "input": "$TMP/w0.png"
   },
   {
    "tool": "Bash",
-   "input": "SP=$SCRATCH; P=python\ncat > $SP/raw.py <<'E'\nimport cv2,numpy as np,os,sys\nSP=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,SP)\nfrom h import crop,g\nb=np.load(SP+'/b.npz')\ndef st(k,lo,hi,s=.8): return np.clip((g(b[k].astype(np.float32),s)-lo)/(hi-lo)*255,0,255)\ndef main(y0,y1,x0,x1,f,name):\n    w=(slice(y0,y1),slice(x0,x1))\n    def au(k,s=.8):\n        x=g(b[k].astype(np.float32),s); q=x[w]; hi=np.percentile(q,97); md=np.percentile(q,60)\n        lo=md-(hi-md)*4.5\n        return np.clip((x-lo)/(hi-lo)*255,0,255)\n    im=np.dstack([au('365nm'),(au('445nm')+au('530nm'))/2,au('625nm'"
+   "input": "Train linear discriminant for undertext and render"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/w0.png"
+   "input": "$TMP/f1.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/w1.png"
-  },
-  {
-   "tool": "Bash",
-   "input": "SP=$SCRATCH; P=python\n$P $SP/raw.py 60 480 150 800 2.8 w2"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/w2.png"
+   "input": "$TMP/f1b.png"
   },
   {
    "tool": "Bash",
-   "input": "SP=$SCRATCH; P=python\ncat > $SP/rr.py <<'E'\nimport sys,os; SP=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,SP)\nfrom raw import main\nfor l,(a,b) in {'L1':(70,50),'L2':(280,255),'L3':(500,480),'L4':(715,705)}.items():\n    for i,x0 in enumerate(range(170,4600,520)):\n        t=x0/4750; y0=int(a*(1-t)+b*t); main(y0,min(950,y0+235),x0,min(4750,x0+600),3.0,f'r_{l}_{i}')\nE\n$P $SP/rr.py; ls $SP | grep r_L1"
+   "input": "Render all three lines with discriminant image"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/r_L1_1.png"
+   "input": "$TMP/f0.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/r_L1_2.png"
+   "input": "$TMP/g0.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/r_L1_3.png"
+   "input": "$TMP/g1.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/r_L1_4.png"
+   "input": "$TMP/h0.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/r_L1_5.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/r_L1_6.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/r_L1_7.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/r_L1_8.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/r_L2_1.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/r_L2_2.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/r_L2_3.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/r_L2_4.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/r_L2_5.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/r_L2_6.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/r_L2_7.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/r_L2_8.png"
+   "input": "$TMP/h1.png"
   },
   {
    "tool": "Bash",
-   "input": "SP=$SCRATCH; P=python\ncat > $SP/lda.py <<'E'\nimport cv2,numpy as np,os\nSP=os.path.dirname(os.path.abspath(__file__))\nb=np.load(SP+'/b.npz'); m=np.load(SP+'/m.npy'); \ng=lambda x,s: cv2.GaussianBlur(x,(0,0),s)\nks=[k for k in b.files]\nr=g(b['625nm'].astype(np.float32),.8)\nm2=cv2.dilate((r<93).astype(np.uint8),np.ones((3,3),np.uint8))==0\n# mask overtext larger comps only\nmm=m.astype(np.float32)\ndef loc(x,s): return g(x*mm,s)/np.maximum(g(mm,s),1e-3)\nF=[]\nfor k in ks:\n    x=np.log(np.maximum(b[k].astype(np.float32),1)); x=np.clip(x,-9,9); \n    med=loc(x,35); y=np.where(m,x-med,0); F.append(loc(np.c"
+   "input": "Large zooms of line 2 from the discriminant image"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP/k0.png"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP/k1.png"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP/k2.png"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP/k3.png"
   },
   {
    "tool": "Bash",
-   "input": "SP=$SCRATCH; P=python\ncat > $SP/lv.py <<'E'\nimport cv2,numpy as np,os,sys\nSP=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,SP)\nfrom h import crop,g\np=np.load(SP+'/lda.npy'); m=np.load(SP+'/m.npy').astype(np.float32)\ndef smooth(s):\n    q=np.clip(p,-1.2,2.2)\n    return g(q*m,s)/np.maximum(g(m,s),1e-3) if s else q\ndef im(s=1.5,lo=-.35,hi=1.15):\n    x=smooth(s); v=(255-np.clip((x-lo)/(hi-lo),0,1)*255); r=np.dstack([v]*3); r[m==0]=(215,190,150); return r.astype(np.uint8)\nif __name__=='__main__':\n    I=im()\n    base={'L1':(75,45),'L2':(290,255),'L3':(515,490),'L4':(735,715)}\n    for "
+   "input": "Large zooms of rest of line 2"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/p_L1_0.png"
+   "input": "$TMP/k4.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/p_L1_1.png"
+   "input": "$TMP/k5.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/p_L1_2.png"
+   "input": "$TMP/k6.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/p_L1_3.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/p_L1_4.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/p_L1_5.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/p_L2_0.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/p_L2_1.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/p_L2_2.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/p_L2_3.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/p_L2_4.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/p_L2_5.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/p_L3_0.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/p_L3_1.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/p_L3_2.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/p_L3_3.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/p_L3_4.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/p_L3_5.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/p_L4_0.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/p_L4_1.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/p_L4_2.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/p_L4_3.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/p_L4_4.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/p_L4_5.png"
+   "input": "$TMP/k7.png"
   },
   {
    "tool": "Bash",
-   "input": "SP=$SCRATCH; P=python\ncat > $SP/rd.py <<'E'\nimport cv2,numpy as np,os,sys\nSP=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,SP)\ng=lambda x,s: cv2.GaussianBlur(x,(0,0),s)\np=np.load(SP+'/lda.npy'); m=np.load(SP+'/m.npy').astype(np.float32)\nq=np.clip(p,-1.0,1.8)\ndef line(y0,y1,x0,x1,f,s,fill=True,lo=-.25,hi=1.1):\n    a=g(q*m,s); w=g(m,s); x=a/np.maximum(w,1e-3)\n    v=255-np.clip((x-lo)/(hi-lo),0,1)*255\n    r=np.dstack([v]*3); r[m==0]=(225,215,190)\n    c=cv2.resize(r[y0:y1,x0:x1].astype(np.uint8),None,fx=f,fy=f,interpolation=cv2.INTER_AREA if f<1 else cv2.INTER_CUBIC)\n    for t in r"
+   "input": "Large zooms of line 3"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/rd_L1.png"
+   "input": "$TMP/j0.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/rd_L2.png"
+   "input": "$TMP/j1.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/rd_L3.png"
+   "input": "$TMP/j2.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/rd_L4.png"
+   "input": "$TMP/j3.png"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP/j4.png"
   },
   {
    "tool": "Bash",
-   "input": "SP=$SCRATCH; P=python\ncat > $SP/two.py <<'E'\nimport cv2,numpy as np,os,sys\nSP=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,SP)\nfrom rd import line\nimport h\nI=h.img(1.6)\ndef two(y0,y1,x0,x1,f,name,s=1.8):\n    a=line(y0,y1,x0,x1,f,s)\n    b=cv2.resize(I[y0:y1,x0:x1],None,fx=f,fy=f,interpolation=cv2.INTER_CUBIC)\n    for y in range((y0+49)//50*50,y1,50):\n        Y=int((y-y0)*f); cv2.putText(a,str(y),(0,Y+4),0,.35,(0,0,255),1); cv2.line(b,(0,Y),(6,Y),(255,0,0),1)\n    cv2.imwrite(f'{SP}/{name}.png',np.vstack([a,np.zeros((4,a.shape[1],3),np.uint8),b]))\nif __name__=='__main__':\n    a=s"
+   "input": "Softer-contrast zooms of line 2 second half"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/t0.png"
+   "input": "$TMP/q0.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/t1.png"
+   "input": "$TMP/q1.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/t2.png"
+   "input": "$TMP/q2.png"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP/q3.png"
   },
   {
    "tool": "Bash",
-   "input": "SP=$SCRATCH; P=python\ncat > $SP/tt.py <<'E'\nimport os,sys\nSP=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,SP)\nfrom two import two\nbase={'L1':(60,40),'L2':(270,240),'L3':(490,465),'L4':(705,690)}\nfor l,(a,b) in base.items():\n    for i,x0 in enumerate(range(100,4700,620)):\n        t=x0/4750; y0=int(a*(1-t)+b*t); two(y0,min(950,y0+225),x0,min(4740,x0+760),2.4,f'v_{l}_{i}',1.7)\nE\n$P $SP/tt.py; ls $SP | grep -c v_L"
+   "input": "Zoom ambiguous parts in several bands"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/v_L1_1.png"
+   "input": "$TMP/r0.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/v_L1_2.png"
+   "input": "$TMP/r1.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/v_L1_3.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/v_L1_4.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/v_L1_5.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/v_L1_6.png"
+   "input": "$TMP/r2.png"
   },
   {
    "tool": "Bash",
-   "input": "SP=$SCRATCH; P=python\ncat > $SP/inp.py <<'E'\nimport cv2,numpy as np,os,sys\nSP=os.path.dirname(os.path.abspath(__file__))\ng=lambda x,s: cv2.GaussianBlur(x,(0,0),s)\np=np.load(SP+'/lda.npy'); m=np.load(SP+'/m.npy').astype(np.float32); R=np.load(SP+'/Rin.npy'); core=np.load(SP+'/core.npy').astype(np.float32)\nq=np.clip(p,-.6,1.5)\ndef comp(s,sf=9):\n    w=g(m,s); a=g(q*m,s)/np.maximum(w,1e-3)\n    w2=g(m,sf); far=g(q*m,sf)/np.maximum(w2,1e-3)\n    al=np.clip(w*1.6,0,1)*0+ (m>0)\n    fill=.5*far+.1\n    al=g(al.astype(np.float32),1.5)\n    return a*al+fill*(1-al)\nC=comp(2.2)\nnp.save(SP+'/C.npy',C)\ndef view"
+   "input": "Zoom ambiguous parts of line 3 in several bands"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/n0.png"
+   "input": "$TMP/s0.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/n1.png"
+   "input": "$TMP/s1.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/n2.png"
+   "input": "$TMP/s2.png"
   },
   {
    "tool": "Read",
-   "input": "$SCRATCH/n3.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/v_L2_0.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/v_L2_1.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/v_L2_2.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/v_L2_3.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/v_L2_5.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/v_L2_6.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/v_L4_0.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/v_L4_1.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/v_L4_2.png"
-  },
-  {
-   "tool": "Read",
-   "input": "$SCRATCH/v_L4_6.png"
+   "input": "$TMP/s3.png"
   },
   {
    "tool": "Bash",
-   "input": "SP=$SCRATCH; P=python\ncat > $SP/snr.py <<'E'\nimport cv2,numpy as np,os\nSP=os.path.dirname(os.path.abspath(__file__))\ng=lambda x,s: cv2.GaussianBlur(x,(0,0),s)\np=np.clip(np.load(SP+'/lda.npy'),-1,1.8); m=np.load(SP+'/m.npy'); mm=m.astype(np.float32)\nx=g(p*mm,2)/np.maximum(g(mm,2),1e-3); ink=x>.55\n# letter-body centre rows (left edge -> right edge) and gaps between lines, read off the renders\nbody={'L1':(195,130),'L2':(410,365),'L3':(625,590),'L4':(850,815)}\ndef frac(c0,c1,xa,xb,h):\n    n=d=0\n    for X in range(xa,xb,4):\n        y=int(c0+(c1-c0)*X/4750); a,b=max(0,y-h),min(950,y+h); s=m[a:b,X]; "
+   "input": "Zoom line 1 for context and letterforms"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP/t0.png"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP/t1.png"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP/t2.png"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP/t3.png"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP/t4.png"
+  },
+  {
+   "tool": "Read",
+   "input": "$TMP/t5.png"
   },
   {
    "tool": "Bash",
-   "input": "python - <<'E'\nimport json,unicodedata\na={\"L1\":\"[…]χ[…]ευ[…]ο[…]τ[…]δ[…]\",\"L2\":\"[…]τ[…]σ[…]ο[…]ο[…]του\",\"L4\":\"[…]ο[…]ο[…]μ[…]π[…]ε\"}\njson.dump(a,open('answer.json','w',encoding='utf-8'),ensure_ascii=False)\nb=json.load(open('answer.json',encoding='utf-8')); assert list(b)==['L1','L2','L4'] and all(isinstance(v,str) for v in b.values())\nn=lambda s:''.join(c for c in unicodedata.normalize('NFD',s).lower().replace('ς','σ') if 'α'<=c<='ω')\nfor k,v in b.items(): print(k,v,'->',n(v),len(n(v)))\nE"
+   "input": "Write and validate the answer file"
   }
- ],
- "tools_used": {
-  "Bash": 27,
-  "Read": 137
- }
+ ]
 }
