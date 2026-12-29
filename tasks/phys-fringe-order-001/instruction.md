@@ -1,0 +1,9 @@
+# Recover the piston settings of a segmented mirror
+
+The 25 monochrome PNGs in `/workspace/images/` are simulated normal-incidence reflection interferograms of one stationary mirror. The acquisition log was lost. All exposures are shuffled together. Each of 457, 532, 594, 633 and 780 nm was used at five equally spaced phase steps covering a full cycle (no repeated endpoint). The starting phase is unknown and different at each wavelength.
+
+A tilted reference produces a carrier of **+8 nm of optical path difference per column** from left to right. Light travels to the surface and back. A positive piston height increases the optical path. Assume unit refractive index, a sinusoidal two-beam intensity response and no other aberration. The reference phase at column zero is common to all rows within an exposure. The background and positive modulation amplitude vary spatially but are fixed through each five-step series. The linear 8-bit detector adds at most 1.5 gray levels of error including rounding. There is no saturation. Modulation is at least 45 gray levels.
+
+Each image is 768 columns by 624 rows. Use zero-based coordinates. The top 48 rows form a flat reference rail at height zero. The remaining rows contain a 12 by 16 array of square facets, 48 pixels on a side with no gaps. Each facet has a constant height independently set in steps of 10 nm from 0 through 100000 nm inclusive. Adjacent pistons can jump by hundreds of fringes.
+
+Write `/workspace/answer.json` as a JSON object with the single key `height_nm`. Its value must be a rectangular array of 12 rows from top to bottom, each containing 16 JSON integers in nanometres from left to right. No booleans, floats, duplicate keys, nonfinite constants or extra fields. Reward is 1 only if all settings are exactly correct, otherwise 0.

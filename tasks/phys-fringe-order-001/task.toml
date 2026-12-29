@@ -1,0 +1,41 @@
+schema_version = "1.4"
+
+artifacts = [
+    { source = "/workspace/answer.json", destination = "answer.json" },
+]
+
+[task]
+name = "vle/phys-fringe-order-001"
+version = "0.1.0"
+description = "Recover 192 absolute piston heights from shuffled multiwavelength reflection interferograms"
+keywords = ["vle", "interferometry", "metrology"]
+
+[metadata]
+benchmark = "Vision's Last Exam (VLE)"
+domain = "D01 Physical Sciences"
+capability = "III. Super-Decoding"
+modality = "multi_image"
+source_platform = "Original controlled physical simulation"
+source_id = "phys-fringe-order-001/authoring/generate.py"
+source_license = "MIT"
+face_policy = "strict_zero_face"
+audio_removed = true
+image_count = 25
+image_resolution = "768x624"
+reward_rule = "binary {0, 1}: 1 iff all 192 piston heights match exactly as integer nm in row-major order"
+
+[agent]
+timeout_sec = 5400
+
+[environment]
+build_timeout_sec = 600
+cpus = 4
+memory_mb = 8192
+storage_mb = 10240
+workdir = "/workspace"
+network_mode = "public"
+
+[verifier]
+timeout_sec = 120
+environment_mode = "shared"
+user = "root"
