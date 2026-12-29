@@ -1,0 +1,41 @@
+schema_version = "1.4"
+
+artifacts = [
+    { source = "/workspace/answer.json", destination = "answer.json" },
+]
+
+[task]
+name = "vle/med-calc-pair-001"
+version = "0.1.0"
+description = "Find 14 shared calcification groups in 40 partially paired mammograms and locate each in both projections"
+keywords = ["vle", "mammography"]
+
+[metadata]
+benchmark = "Vision's Last Exam (VLE)"
+domain = "D02 Clinical Medicine"
+capability = "I. Micro-Perception"
+modality = "multi_image"
+source_platform = "TCIA CBIS-DDSM via Kaggle (Awsaf)"
+source_id = "10.7937/K9/TCIA.2016.7O02S9CY, awsaf49/cbis-ddsm-breast-cancer-image-dataset v1"
+source_license = "CC-BY-SA-3.0"
+face_policy = "strict_zero_face"
+audio_removed = true
+image_count = 40
+image_resolution = "1792x1792"
+reward_rule = "binary {0, 1}: exactly the 14 reference associations correct and every point inside its inclusive ROI bounding rectangle"
+
+[agent]
+timeout_sec = 5400
+
+[environment]
+build_timeout_sec = 600
+cpus = 4
+memory_mb = 8192
+storage_mb = 10240
+workdir = "/workspace"
+network_mode = "public"
+
+[verifier]
+timeout_sec = 120
+environment_mode = "shared"
+user = "root"
