@@ -1,0 +1,41 @@
+schema_version = "1.4"
+
+artifacts = [
+    { source = "/workspace/answer.json", destination = "answer.json" },
+]
+
+[task]
+name = "vle/med-node-microfocus-001"
+version = "0.1.0"
+description = "Localize 13 fully enclosed carcinoma foci in six sentinel lymph node fields"
+keywords = ["vle", "histopathology"]
+
+[metadata]
+benchmark = "Vision's Last Exam (VLE)"
+domain = "D02 Clinical Medicine"
+capability = "I. Micro-Perception"
+modality = "multi_image"
+source_platform = "CAMELYON16 / AWS Open Data"
+source_id = "test_046, test_008, test_090, test_068, test_116, test_016"
+source_license = "CC0-1.0"
+face_policy = "strict_zero_face"
+audio_removed = true
+image_count = 6
+image_resolution = "2048x2048"
+reward_rule = "binary {0, 1}: 1 iff all 13 points match the enclosed polygons one-to-one within 16 px inclusive"
+
+[agent]
+timeout_sec = 5400
+
+[environment]
+build_timeout_sec = 600
+cpus = 4
+memory_mb = 8192
+storage_mb = 10240
+workdir = "/workspace"
+network_mode = "public"
+
+[verifier]
+timeout_sec = 120
+environment_mode = "shared"
+user = "root"
