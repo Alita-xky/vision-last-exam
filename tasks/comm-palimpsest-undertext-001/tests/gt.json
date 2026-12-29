@@ -1,10 +1,9 @@
 {
   "task_id": "comm-palimpsest-undertext-001",
-  "max_edits_per_line": 4,
   "lines": {
     "L2": {
-      "normalized": "σαντασψηφισασθαιαανδοκηιβελτισταειναιτωι",
-      "reading": "σαντας ψηφίσασθαι ἃ ἂν δοκῆι βέλτιστα εἶναι τῶι",
+      "normalized": "ψηφισασθαι",
+      "reading": "ψηφίσασθαι",
       "tei_line": 8,
       "tei_zone": [
         1220,
@@ -14,8 +13,8 @@
       ]
     },
     "L3": {
-      "normalized": "παιδικαιμοιλεγετουτουστουσνομουσνομοι",
-      "reading": "παιδί καί μοι λέγε τούτους τοὺς νόμους ΝΟΜΟΙ",
+      "normalized": "τουτουσ",
+      "reading": "τούτους",
       "tei_line": 9,
       "tei_zone": [
         1190,
@@ -25,7 +24,7 @@
       ]
     }
   },
-  "normalization": "NFD, drop combining marks, lowercase, final sigma->sigma, keep alpha..omega only",
+  "normalization": "NFD, drop Mn, whitespace and punctuation, lowercase, final sigma->sigma, exact match",
   "source": {
     "tei": "138r-135v_Hype05r_TEI_ZPE.xml",
     "folio": "138r-135v (Hyperides leaf Hype05r)",

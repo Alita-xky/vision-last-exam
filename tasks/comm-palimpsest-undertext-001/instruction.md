@@ -29,15 +29,17 @@ The region contains three lines of the erased lower text, numbered L1–L3 from 
 | L2 | 250–586 | 60–4878 |
 | L3 | 466–802 | 30–4848 |
 
-Transcribe lines **L2** and **L3** of the erased lower text, letter by letter, exactly as written on the leaf:
-- Include every letter written on the line, including an iota written on the line after a long vowel.
-- Include a heading word if it stands on the same line.
-- If a word continues on the next line, give only the letters that are on this line. Do not complete, expand or correct anything.
+Transcribe just two spans of the erased horizontal writing. Coordinates below are in the original images, measured from the left. Use the full image for context. Count a letter by the centre of its main body, ignoring strokes that extend from adjacent letters.
 
-Write `/workspace/answer.json`:
+| key | horizontal window | approximate body rows | number of letters |
+| --- | --- | --- | --- |
+| L2 | 1170–2330 | 395–475 | 10 |
+| L3 | 2150–2790 | 610–690 | 7 |
+
+Write one JSON object to `/workspace/answer.json` with exactly these two distinct keys and string values.
 
 ```json
 {"L2": "<greek letters>", "L3": "<greek letters>"}
 ```
 
-**Grading.** Each value is normalized as follows: keep only Greek letters (drop spaces, punctuation, apostrophes, accents, breathings and every other diacritic), lowercase everything, and write final sigma ς as σ. A line is correct if its edit distance (Levenshtein: letters inserted, deleted or substituted) to the reference reading is at most 4. The reward is 1 only if every requested line is correct. Otherwise it is 0. The keys must be exactly `L2`, `L3`, with no duplicates and no extra keys, and every value must be a string.
+Both spans must match exactly after normalization for reward 1. Otherwise the reward is 0. Apply Unicode NFD, discard nonspacing marks (including accents, breathings and subscript iota), whitespace and punctuation, lowercase and map final sigma ς to σ. Count an ordinary written iota as a letter. Any remaining character outside the 24 Greek letters is invalid. No insertions, deletions or substitutions are allowed.

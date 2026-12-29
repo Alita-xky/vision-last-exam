@@ -1,13 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic verifier for comm-palimpsest-undertext-001.
-
-Reward 1 iff answer.json is a JSON object whose keys are exactly the queried line labels and
-every value is a string whose normalized form is within `max_edits_per_line` letter edits
-(Levenshtein distance, stated in instruction.md) of the reference reading of that line.
-Normalization: Unicode NFD, drop all combining marks (accents, breathings, iota subscript),
-lowercase, final sigma -> sigma, keep only the 24 Greek letters (alpha..omega).
-Duplicate keys, extra or missing keys, non-string values, NaN/Infinity and invalid JSON give 0.
-"""
+"""Exact transcription of two normalized Greek spans."""
 import argparse
 import json
 import unicodedata
@@ -29,19 +21,9 @@ def reject_constant(name):
 
 def normalize(s: str) -> str:
     s = unicodedata.normalize("NFD", s)
-    s = "".join(c for c in s if unicodedata.category(c) != "Mn")
-    s = s.lower().replace("\u03c2", "\u03c3")
-    return "".join(c for c in s if "\u03b1" <= c <= "\u03c9" and c != "\u03c2")
-
-
-def edit_distance(a: str, b: str) -> int:
-    prev = list(range(len(b) + 1))
-    for i, ca in enumerate(a, 1):
-        cur = [i]
-        for j, cb in enumerate(b, 1):
-            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
-        prev = cur
-    return prev[-1]
+    s = "".join(c for c in s if unicodedata.category(c) != "Mn"
+                and not c.isspace() and not unicodedata.category(c).startswith("P"))
+    return s.lower().replace("ς", "σ")
 
 
 def main() -> int:
@@ -54,7 +36,6 @@ def main() -> int:
 
     gt_data = json.loads(args.gt.read_text(encoding="utf-8"))
     gt = {k: v["normalized"] for k, v in gt_data["lines"].items()}
-    max_edits = int(gt_data["max_edits_per_line"])
     report = {"task": "vle/comm-palimpsest-undertext-001", "valid_format": False, "per_line": {},
               "num_correct": 0, "num_lines": len(gt), "error": None}
 
@@ -79,13 +60,8 @@ def main() -> int:
             report["valid_format"] = True
             for k, ref in gt.items():
                 got = normalize(pred[k])
-                # a length gap above the limit already fails; do not run the DP on huge inputs
-                gap = abs(len(got) - len(ref))
-                dist = edit_distance(got, ref) if gap <= 200 else gap
-                ok = dist <= max_edits
-                report["per_line"][k] = {"normalized_pred": got, "correct": ok,
-                                         "len_pred": len(got), "len_ref": len(ref),
-                                         "edit_distance": dist, "max_edits": max_edits}
+                ok = got == ref
+                report["per_line"][k] = {"correct": ok, "len_pred": len(got)}
                 report["num_correct"] += int(ok)
 
     report["continuous_score"] = report["num_correct"] / max(1, len(gt))

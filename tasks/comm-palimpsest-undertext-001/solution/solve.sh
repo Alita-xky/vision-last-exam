@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Oracle: writes the published readings of the requested lines.
+# Oracle: writes the published readings of the requested spans.
 set -euo pipefail
 workspace="${VLE_WORKSPACE_DIR:-/workspace}"
 mkdir -p "$workspace"
 cat > "$workspace/answer.json" <<'EOF'
-{"L2": "σαντας ψηφίσασθαι ἃ ἂν δοκῆι βέλτιστα εἶναι τῶι", "L3": "παιδί καί μοι λέγε τούτους τοὺς νόμους ΝΟΜΟΙ"}
+{"L2": "ψηφίσασθαι", "L3": "τούτους"}
 EOF

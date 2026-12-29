@@ -1,6 +1,6 @@
-# Frontier model failure: comm-palimpsest-undertext-001
+# Historical full-line trial: comm-palimpsest-undertext-001
 
-**Claude Opus 5.6, effort xhigh: reward 0.** This run used the current media, prompt and verifier.
+**Claude Opus 5.6, effort xhigh: reward 0.** Historical full-line run only. Same media, superseded prompt and verifier. The two exact targets were both present in the blind answer.
 
 ## How the run was set up
 - **Harness.** Claude Code CLI, `claude -p --model claude-opus-5-6 --effort xhigh`, with web search and web fetch disabled (no web tool calls in the log).

@@ -7,7 +7,7 @@ artifacts = [
 [task]
 name = "vle/comm-palimpsest-undertext-001"
 version = "0.1.0"
-description = "Transcribe two lines of erased Greek undertext from 16 registered multispectral images of a palimpsest leaf"
+description = "Transcribe two spans of erased Greek undertext from 16 registered multispectral images of a palimpsest leaf"
 keywords = ["vle", "superhuman-vision", "palimpsest", "multispectral-imaging", "manuscript", "greek", "undertext"]
 
 [metadata]
@@ -22,7 +22,7 @@ face_policy = "strict_zero_face"
 audio_removed = true
 image_count = 16
 image_resolution = "4880x812"
-reward_rule = "binary pass/fail {0, 1}: 1 iff each requested line, normalized to bare lowercase Greek letters, is within 4 letter edits of the published reading"
+reward_rule = "binary pass/fail {0, 1}: 1 iff each requested span after normalization exactly matches the published reading"
 
 [agent]
 timeout_sec = 5400

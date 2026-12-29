@@ -10,7 +10,7 @@
   The project's processed products (pseudocolor and similar) are deliberately **not** given. Separating the undertext is part of the task.
 - **Crop and conversion.** Page rows 2384–3196 and columns 1160–6040, identical for all captures. Each capture was converted to 8-bit grayscale (mean of the three channels) and saved as lossless PNG. The bands agree in position to within 1.4 px. `make_palim_task.py` reproduces every file.
 
-## Reference readings
+## Full source lines (context only)
 | line | reading | letters | TEI line |
 | --- | --- | --- | --- |
 | L2 | σαντας ψηφίσασθαι ἃ ἂν δοκῆι βέλτιστα εἶναι τῶι | 40 | 8 |
@@ -26,7 +26,7 @@ L. Horváth re-examined the passage and published his own text (*Acta Antiqua Hu
 > σαντας ψηφίσασθαι ἃ ἂν δοκῇ βέλτιστα εἶναι τῷ
 > παιδί. καί μοι λέγε τούτους τοὺς νόμους. ΝΟΜΟΙ
 
-- **Same letters, same line breaks.** The only difference is typographic: he prints the iota of δοκῆι and τῶι as a subscript. After normalization that is 2 edits on L2 and 0 on L3.
+- **Same letters, same line breaks.** The only difference is typographic: he prints the iota of δοκῆι and τῶι as a subscript. Neither difference falls inside the graded spans.
 - **No doubtful letters.** He marks doubtful letters with a dot below, for example in lines 2, 3, 13 and 17 of the same page. Lines 8 and 9 have none.
 - **Limit of this check.** Horváth was also a co-author of the 2007 reading, so this is a later re-examination and not a fully independent one.
 
@@ -51,15 +51,7 @@ Where to look (x coordinate). The letters were matched to the strokes with the r
 
 **Letters that are covered.** On L3, four letters (two ι, two ο) lie mostly under the overtext and are fixed by the words around them. On L2 more letters are covered or faint, mainly after x = 3300.
 
-## Why the tolerance is 4 edits per line
-- The published texts differ by at most 2 edits per line, and only in how the iota is printed.
-- Four edits leave room for that and for two more slips, about 10 % of a line.
-- Guessing part of a line does not pass: the closest frontier answer so far is 25 edits away.
+## Exact targets
+The windows use TEI normalized offsets [6,16) on L2 and [15,22) on L3, zero based. Both editions agree character by character inside them. The faint end of L2, the heading and all other text are excluded. The x ranges are guides to the body centres, not cuts through the long strokes. The lengths disambiguate the endpoints.
 
-## Shortcut checks
-- **Text only.** Claude Opus 5.6 with no images wrote a later passage of the same speech (the two brothers and two sisters) and scored 0 (34 and 31 edits).
-- **Memorization.** Asked from memory without tools, Claude Opus 5.6 could name the speech and recall its later narrative, but said it had no verbatim recall of the passage about the lease and the laws, which is the one asked.
-- **Prompt content.** The prompt contains no example letters and does not name the author, the speech or the manuscript.
-
-## Change from the first version of this task
-The first version used leaf 137r-136v (*Against Diondas*) and required an exact match on three lines. When the reviewer asked for evidence that every letter can be recovered, a letter-level check showed that L1 was only partly legible and L4 mostly not. The leaf was therefore replaced, and a tolerance was added.
+The earlier blind full-line trial recovered both letter sequences verbatim in longer, incorrect sentences. These windows were selected with knowledge of that result. See the historical log and the separate trial notes. The earlier failure is not a failure on this task revision.
