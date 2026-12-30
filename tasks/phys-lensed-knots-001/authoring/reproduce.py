@@ -1,5 +1,6 @@
 """Run with a directory containing the nine source FITS files and tablea1.tsv."""
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -15,8 +16,8 @@ root = here.parent
 images = root / 'environment/assets/images'
 meta = json.loads((here / 'sources.json').read_text())
 gt = json.loads((root / 'tests/gt.json').read_text())
-anchors = {s[0]: list(map(float, s[1:])) for line in (root / 'instruction.md').read_text().splitlines()
-           if (s := line.split()) and s[0] in gt}
+match = re.search(r"x = (\d+\.\d+), y = (\d+\.\d+)", (root / 'instruction.md').read_text())
+anchor = list(map(float, match.groups()))
 rows = {}
 for line in (src / 'tablea1.tsv').read_text().splitlines():
     fields = line.split()
@@ -31,7 +32,7 @@ for band in ['f435w', 'f606w', 'f814w', 'f105w', 'f125w', 'f140w', 'f160w']:
         ids = [case['anchor']] + case['others']
         assert all(i[:-1] == ids[0][:-1] and rows[i][2] == case['z'] for i in ids)
         pts = w.wcs_world2pix([rows[i][:2] for i in ids], 0) - [1400, 1500]
-        assert np.allclose(pts[0], anchors[key], atol=0.00501, rtol=0)
+        assert np.allclose(pts[0], anchor, atol=0.00501, rtol=0)
         assert np.allclose(pts[1:], gt[key], atol=0.000051, rtol=0)
     a = fits.getdata(f)[1500:3500, 1400:3400]
     flux = (a * h['PHOTFLAM'] * h['PHOTPLAM']**2 * 1e14 / 2.998).astype('f')

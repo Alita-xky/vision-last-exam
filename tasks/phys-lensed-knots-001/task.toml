@@ -6,8 +6,8 @@ artifacts = [
 
 [task]
 name = "vle/phys-lensed-knots-001"
-version = "0.1.0"
-description = "Recover two counterimages per source in seven Hubble bands using approximate gravitational deflections"
+version = "0.2.0"
+description = "Recover two counterimages of one faint source in seven Hubble bands using approximate gravitational deflections"
 keywords = ["vle", "strong-lensing"]
 
 [metadata]
@@ -22,7 +22,7 @@ face_policy = "strict_zero_face"
 audio_removed = true
 image_count = 9
 image_resolution = "2000x2000 and 500x500"
-reward_rule = "binary {0, 1}, both counterimages for all 12 targets within 9 pixels one-to-one"
+reward_rule = "binary {0, 1}, both counterimages of one source within 9 pixels one-to-one"
 
 [agent]
 timeout_sec = 5400
