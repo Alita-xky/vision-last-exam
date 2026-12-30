@@ -1,0 +1,41 @@
+schema_version = "1.4"
+
+artifacts = [
+    { source = "/workspace/answer.json", destination = "answer.json" },
+]
+
+[task]
+name = "vle/med-pleural-nodules-001"
+version = "0.1.0"
+description = "Localize consensus pulmonary nodules across four chest CT volumes"
+keywords = ["vle", "chest-ct"]
+
+[metadata]
+benchmark = "Vision's Last Exam (VLE)"
+domain = "D02 Clinical Medicine"
+capability = "I. Micro-Perception"
+modality = "multi_image"
+source_platform = "LUNA16 / LIDC-IDRI"
+source_id = "LUNA16 subsets 1 and 2, series listed in authoring/sources.json"
+source_license = "CC-BY-4.0"
+face_policy = "strict_zero_face"
+audio_removed = true
+image_count = 24
+image_resolution = "1920x1536"
+reward_rule = "binary {0, 1}, all 14 centers within 5 mm one-to-one"
+
+[agent]
+timeout_sec = 5400
+
+[environment]
+build_timeout_sec = 600
+cpus = 4
+memory_mb = 8192
+storage_mb = 10240
+workdir = "/workspace"
+network_mode = "public"
+
+[verifier]
+timeout_sec = 120
+environment_mode = "shared"
+user = "root"
