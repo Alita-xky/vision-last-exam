@@ -1,0 +1,41 @@
+schema_version = "1.4"
+
+artifacts = [
+    { source = "/workspace/answer.json", destination = "answer.json" },
+]
+
+[task]
+name = "vle/phys-lensed-knots-001"
+version = "0.1.0"
+description = "Recover two counterimages per source in seven Hubble bands using approximate gravitational deflections"
+keywords = ["vle", "strong-lensing"]
+
+[metadata]
+benchmark = "Vision's Last Exam (VLE)"
+domain = "D01 Physical Sciences"
+capability = "III. Super-Decoding"
+modality = "multi_image"
+source_platform = "NASA/ESA HST Frontier Fields via MAST"
+source_id = "MACS J0416.1-2403 v1.0, CATS v4.1, J/A+A/674/A79 table A.1"
+source_license = "CC-BY-4.0"
+face_policy = "strict_zero_face"
+audio_removed = true
+image_count = 9
+image_resolution = "2000x2000 and 500x500"
+reward_rule = "binary {0, 1}, both counterimages for all 12 targets within 9 pixels one-to-one"
+
+[agent]
+timeout_sec = 5400
+
+[environment]
+build_timeout_sec = 600
+cpus = 4
+memory_mb = 8192
+storage_mb = 10240
+workdir = "/workspace"
+network_mode = "public"
+
+[verifier]
+timeout_sec = 120
+environment_mode = "shared"
+user = "root"
